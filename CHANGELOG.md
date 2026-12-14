@@ -1,7 +1,21 @@
+## 0.1.0
+* Added `handleResult`, returning a sealed `AppwriteResult` (`AppwriteSuccess` / `AppwriteError`) for projects that do not use dartz
+* Added `handleOrThrow`, which throws a localized `AppwriteFailure`, and `resolveFailure` for your own `catch` blocks
+* `AppwriteFailure` now implements `Exception`
+* Locale: no `init` needed any more. The device language is used by default; add `AppwriteErrorHandling.delegate` to `localizationsDelegates` to follow the app's locale, or set `AppwriteErrorHandling.instance.locale`
+* Fixed: handling an error before `init` threw a `LateInitializationError`
+* Fixed: an unsupported locale threw instead of falling back to English
+* Fixed: `database_invalid` and several other error types were not translated; `TypeError` now uses its translated message
+* Updated to the current Appwrite server error list: 359 error types (was 135)
+* Added Hindi, Italian, Japanese, Korean, Turkish and Ukrainian; completed the Arabic translation
+* Supports `appwrite` SDK 13 to 29, `equatable` 2 and 3
+* **Breaking:** removed the unused `AppwriteErrorHandling.stream` / `streamController`
+* **Breaking:** `init()` without a locale now uses the device language instead of English; `appLocalizations` is read-only (set `locale` instead) and its type is now `AppwriteErrorLocalizations`
+* `init` and `updateLanguage` still work
+
 ## 0.0.2
 * Added example
 * Update Readme
 
 ## 0.0.1
 * First version of the package
-

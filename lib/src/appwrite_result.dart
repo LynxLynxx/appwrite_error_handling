@@ -1,4 +1,4 @@
-import 'appwrite_failures.dart';
+import 'package:appwrite_error_handling/src/appwrite_failures.dart';
 
 /// The outcome of a request: [AppwriteSuccess] or [AppwriteError].
 ///
@@ -9,6 +9,7 @@ import 'appwrite_failures.dart';
 /// }
 /// ```
 sealed class AppwriteResult<T> {
+  /// Base constructor for the two result types.
   const AppwriteResult();
 
   /// The value on success, otherwise null.
@@ -23,6 +24,7 @@ sealed class AppwriteResult<T> {
         AppwriteError(:final failure) => failure,
       };
 
+  /// Whether the request succeeded.
   bool get isSuccess => this is AppwriteSuccess<T>;
 
   /// Maps both outcomes to one value. Failure comes first, like `Either.fold`,
@@ -42,12 +44,20 @@ sealed class AppwriteResult<T> {
       };
 }
 
+/// A successful [AppwriteResult] carrying the request's [value].
 final class AppwriteSuccess<T> extends AppwriteResult<T> {
-  final T value;
+  /// Creates a successful result.
   const AppwriteSuccess(this.value);
+
+  /// The value returned by the request.
+  final T value;
 }
 
+/// A failed [AppwriteResult] carrying the localized [failure].
 final class AppwriteError<T> extends AppwriteResult<T> {
-  final AppwriteFailure failure;
+  /// Creates a failed result.
   const AppwriteError(this.failure);
+
+  /// What went wrong, with a localized message.
+  final AppwriteFailure failure;
 }

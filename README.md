@@ -2,6 +2,7 @@
 
 [![pub package](https://img.shields.io/pub/v/appwrite_error_handling.svg)](https://pub.dev/packages/appwrite_error_handling)
 [![pub points](https://img.shields.io/pub/points/appwrite_error_handling)](https://pub.dev/packages/appwrite_error_handling/score)
+[![CI](https://github.com/LynxLynxx/appwrite_error_handling/actions/workflows/ci.yaml/badge.svg)](https://github.com/LynxLynxx/appwrite_error_handling/actions/workflows/ci.yaml)
 [![license](https://img.shields.io/github/license/LynxLynxx/appwrite_error_handling)](LICENSE)
 
 Turns errors from the [Appwrite](https://appwrite.io/) SDK into localized, user-presentable messages. Wrap a request once and get the result in the style your project uses: a sealed `AppwriteResult`, the `Either` of any package, or a plain `try` / `catch`.

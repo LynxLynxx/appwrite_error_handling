@@ -26,6 +26,8 @@ migrate_working_dir/
 /pubspec.lock
 **/doc/api/
 build/
+# Written by CI (and locally) to test against the lowest appwrite SDK.
+pubspec_overrides.yaml
 .dart_tool/
 .flutter-plugins
 .flutter-plugins-dependencies

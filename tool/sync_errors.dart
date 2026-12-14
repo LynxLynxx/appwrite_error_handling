@@ -56,16 +56,16 @@ Future<void> main(List<String> args) async {
       .cast<String, String>();
   final added = [
     for (final k in upstream.keys)
-      if (!arb.containsKey(k)) k
+      if (!arb.containsKey(k)) k,
   ];
   final changed = [
     for (final k in upstream.keys)
-      if (arb.containsKey(k) && arb[k] != upstream[k]) k
+      if (arb.containsKey(k) && arb[k] != upstream[k]) k,
   ];
   final removed = [
     for (final k in arb.keys)
       if (!k.startsWith('@') && !upstream.containsKey(k) && !_keep.contains(k))
-        k
+        k,
   ];
 
   final out = StringBuffer()
@@ -107,7 +107,8 @@ Future<void> main(List<String> args) async {
   // Existing keys keep their position, new ones go last, nothing is deleted.
   arb.addAll(upstream);
   File(_template).writeAsStringSync(
-      '${const JsonEncoder.withIndent('    ').convert(arb)}\n');
+    '${const JsonEncoder.withIndent('    ').convert(arb)}\n',
+  );
   stdout.writeln('\nWrote $_template. Translate the missing keys, then run: '
       'dart run tool/generate_resolver.dart');
 }
@@ -131,7 +132,7 @@ Map<String, String> parseErrors({
   final constants = {
     for (final m in RegExp(r'const\s+(?:string\s+)?([A-Z0-9_]+)\s*=\s*([^;]*);')
         .allMatches(exceptionPhp))
-      m[1]!: m[2]!.trim()
+      m[1]!: m[2]!.trim(),
   };
   final typeLiteral = RegExp(r"^'([^'\\]+)'$");
 
@@ -146,10 +147,11 @@ Map<String, String> parseErrors({
   final leftover = errorsPhp
       .replaceAll(entry, '')
       .replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '')
-      .replaceAll(RegExp(r'(//|#).*'), '')
+      .replaceAll(RegExp('(//|#).*'), '')
       .replaceAll(
-          RegExp(r'^\s*(<\?php|(declare|use)\b[^;\n]*;)\s*$', multiLine: true),
-          '')
+        RegExp(r'^\s*(<\?php|(declare|use)\b[^;\n]*;)\s*$', multiLine: true),
+        '',
+      )
       .split('\n')
       .map((line) => line.trim())
       .where((line) => line.isNotEmpty)
@@ -174,17 +176,21 @@ Map<String, String> parseErrors({
       throw FormatException('Exception::$name is not a plain string constant: '
           '${constants[name] ?? 'not found in Exception.php'}');
     }
-    final m = literal.firstMatch(block[2]!
-        .trim()
-        // message_missing_schedule: the only description that is a PHP string
-        // concatenation.
-        .replaceAll("' . MessageStatus::SCHEDULED . '", 'scheduled'));
+    final m = literal.firstMatch(
+      block[2]!
+          .trim()
+          // message_missing_schedule: the only description that is a PHP string
+          // concatenation.
+          .replaceAll("' . MessageStatus::SCHEDULED . '", 'scheduled'),
+    );
     if (m == null) {
       throw FormatException(
-          'Description of $type is not a string literal: ${block[2]}');
+        'Description of $type is not a string literal: ${block[2]}',
+      );
     }
     final description = cleanDescription(
-        (m[1] ?? m[2]!).replaceAll(r"\'", "'").replaceAll(r'\"', '"'));
+      (m[1] ?? m[2]!).replaceAll(r"\'", "'").replaceAll(r'\"', '"'),
+    );
     if (description.isEmpty) {
       throw FormatException('Description of $type is empty.');
     }
@@ -204,7 +210,7 @@ Future<String> _download(String url) async {
       if (response.statusCode != HttpStatus.ok) {
         throw HttpException('HTTP ${response.statusCode}', uri: Uri.parse(url));
       }
-      return utf8.decodeStream(response);
+      return await utf8.decodeStream(response);
     }).timeout(_timeout);
   } finally {
     client.close(force: true);

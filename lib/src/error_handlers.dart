@@ -3,13 +3,12 @@ import 'dart:developer';
 // The barrel pulls in dart:io (via package_info_plus), which breaks WASM.
 // ignore: implementation_imports
 import 'package:appwrite/src/exception.dart';
+import 'package:appwrite_error_handling/src/appwrite_error_handling.dart';
+import 'package:appwrite_error_handling/src/appwrite_failures.dart';
+import 'package:appwrite_error_handling/src/appwrite_result.dart';
+import 'package:appwrite_error_handling/src/error_translations.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
-
-import 'appwrite_error_handling.dart';
-import 'appwrite_failures.dart';
-import 'appwrite_result.dart';
-import 'error_translations.dart';
 
 /// Converts any thrown [error] into an [AppwriteFailure] with a message in
 /// the current language. Use it in your own `catch` blocks:
@@ -48,10 +47,11 @@ Future<T> handleOrThrow<T>(ValueGetter<Future<T>> request) async {
 /// Runs [request] and returns an [AppwriteResult]: [AppwriteSuccess] with the
 /// value, or [AppwriteError] with a localized [AppwriteFailure]. Never throws.
 Future<AppwriteResult<T>> handleResult<T>(
-    ValueGetter<Future<T>> request) async {
+  ValueGetter<Future<T>> request,
+) async {
   try {
     return AppwriteSuccess(await request());
-  } catch (e) {
+  } on Object catch (e) {
     return AppwriteError(resolveFailure(e));
   }
 }
@@ -64,8 +64,10 @@ Future<AppwriteResult<T>> handleResult<T>(
 @Deprecated('Use (await handleResult(request)).fold(Left.new, Right.new). '
     'The dartz dependency will be removed in 1.0.0.')
 Future<Either<AppwriteFailure, ResponseType>> handleResponse<ResponseType>(
-        ValueGetter<Future<ResponseType>> request) async =>
-    (await handleResult(request)).fold(Left.new, Right.new);
+  ValueGetter<Future<ResponseType>> request,
+) async =>
+    (await handleResult(request))
+        .fold<Either<AppwriteFailure, ResponseType>>(Left.new, Right.new);
 
 /// Runs a [request] whose value is ignored and returns a dartz `Option`:
 /// `None` on success, or `Some` with a localized [AppwriteFailure].
@@ -74,9 +76,13 @@ Future<Either<AppwriteFailure, ResponseType>> handleResponse<ResponseType>(
 @Deprecated('Use (await handleResult(request)).failureOrNull. '
     'The dartz dependency will be removed in 1.0.0.')
 Future<Option<AppwriteFailure>> handleVoidResponse<ResponseType>(
-        ValueGetter<Future<ResponseType>> request) async =>
-    (await handleResult(request)).fold(Some.new, (_) => const None());
+  ValueGetter<Future<ResponseType>> request,
+) async =>
+    (await handleResult(request))
+        .fold<Option<AppwriteFailure>>(Some.new, (_) => const None());
 
+/// Converts an [AppwriteException] into an [AppwriteFailure], translating
+/// its error type and falling back to a generic message for unknown types.
 @visibleForTesting
 AppwriteFailure resolveAppwriteFailure(AppwriteException e) {
   final translations = AppwriteErrorHandling.instance.appLocalizations;
@@ -85,11 +91,16 @@ AppwriteFailure resolveAppwriteFailure(AppwriteException e) {
   // Client-side errors (network, invalid endpoint) have no type; only log
   // server types this package does not know yet.
   if (translation == null && type.isNotEmpty) {
-    log("Unknown AppwriteException type: $type with message: ${e.message} and code: ${e.code}. Please report this as issue on github.");
+    log(
+      'Unknown AppwriteException type: $type with message: ${e.message} '
+      'and code: ${e.code}. Please report this as issue on github.',
+    );
   }
   return AppwriteFailure(translation ?? translations.general_unknown, e);
 }
 
+/// Converts a non-Appwrite error into an [AppwriteFailure] with a generic
+/// message (a dedicated one for [TypeError]).
 @visibleForTesting
 AppwriteFailure resolveCommonFailure(Object e) {
   final translations = AppwriteErrorHandling.instance.appLocalizations;

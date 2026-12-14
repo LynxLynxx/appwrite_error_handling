@@ -1,5 +1,3 @@
-library;
-
 export 'src/appwrite_error_handling.dart';
 export 'src/appwrite_failures.dart';
 export 'src/appwrite_result.dart';

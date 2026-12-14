@@ -16,7 +16,8 @@ const Set<AppwriteErrorType> userFacingTypes = {
   // Transport: the device is offline or slow; the user can retry.
   AppwriteErrorType.clientNetworkError,
   AppwriteErrorType.clientTimeout,
-  // TLS / certificate: nothing the user can fix but wait; the message says so.
+  // TLS: a secure connection could not be set up (handshake failed or
+  // certificate rejected); not a connectivity problem.
   AppwriteErrorType.clientSecureConnectionError,
 
   // Rate limiting: the user only has to wait.

@@ -68,7 +68,9 @@ class AppwriteErrorHandling {
   /// - The result becomes [AppwriteFailure.translation] of every failure
   ///   created by a handler or by `resolveFailure`, for server types, the
   ///   client kinds ([AppwriteErrorType.clientNetworkError],
-  ///   [AppwriteErrorType.clientTimeout]) and [AppwriteErrorType.unknown].
+  ///   [AppwriteErrorType.clientTimeout],
+  ///   [AppwriteErrorType.clientSecureConnectionError]) and
+  ///   [AppwriteErrorType.unknown].
   /// - `locale` is the current error [locale] (English when the app's
   ///   language is not supported).
   /// - A failure with an overridden message is user-facing unless

@@ -117,7 +117,8 @@ AppwriteFailure resolveAppwriteFailure(
 }
 
 /// Converts a non-Appwrite error into an [AppwriteFailure] with a generic
-/// message (a dedicated one for [TypeError], network errors and timeouts).
+/// message (a dedicated one for [TypeError], network errors, timeouts and
+/// TLS / certificate failures).
 @visibleForTesting
 AppwriteFailure resolveCommonFailure(Object e, [StackTrace? stackTrace]) {
   final translations = AppwriteErrorHandling.instance.appLocalizations;

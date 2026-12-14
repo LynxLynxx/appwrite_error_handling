@@ -496,6 +496,15 @@ void main() {
         AppwriteException('$selfSigned'),
         const HandshakeException('Connection terminated during handshake'),
         const HandshakeException(),
+        // Never a timeout, even when the text says "timed out".
+        const HandshakeException(
+          'Handshake error in client',
+          OSError('Connection timed out'),
+        ),
+        AppwriteException(
+          'HandshakeException: Handshake error in client '
+          '(OS Error: Connection timed out)',
+        ),
       ]) {
         expectKind(error, key);
       }
@@ -1024,6 +1033,27 @@ void main() {
           resolveFailure(StateError('x')),
         ]) {
           expect(failure.translation, 'custom unknown');
+        }
+      });
+
+      test('applies to clientSecureConnectionError', () {
+        handling.messageOverride = (type, _) =>
+            type == AppwriteErrorType.clientSecureConnectionError
+                ? 'custom tls'
+                : null;
+        for (final error in <Object>[
+          const HandshakeException('Handshake error in client'),
+          AppwriteException('HandshakeException: Handshake error in client'),
+        ]) {
+          final failure = resolveFailure(error);
+          expect(failure.translation, 'custom tls', reason: '$error');
+          expect(failure.hasCustomMessage, isTrue, reason: '$error');
+          expect(
+            failure.type,
+            AppwriteErrorType.clientSecureConnectionError,
+            reason: '$error',
+          );
+          expect(failure.isNetworkError, isFalse, reason: '$error');
         }
       });
 

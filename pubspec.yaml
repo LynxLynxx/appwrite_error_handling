@@ -16,15 +16,11 @@ dependencies:
   equatable: ">=2.0.5 <4.0.0"
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  # Pinned by flutter_localizations; keep the range wide.
+  # Imported by the generated localizations. Apps that use
+  # flutter_localizations get it pinned by the SDK; keep the range wide.
   intl: ">=0.19.0 <0.21.0"
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-
-flutter:
-  generate: true

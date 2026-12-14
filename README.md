@@ -121,8 +121,8 @@ Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_
 
 Questions, bugs and bad translations: please open an issue in the [repository](https://github.com/LynxLynxx/appwrite_error_handling/issues). Pull requests are welcome.
 
-Messages live in `lib/l10n/intl_<lang>.arb`; `intl_en.arb` is the template. After editing, regenerate:
+Messages live in `lib/l10n/intl_<lang>.arb`; `intl_en.arb` is the template. After editing, regenerate with this one command (it runs `flutter gen-l10n` for you; do not run that yourself):
 
 ```sh
-flutter gen-l10n && dart run tool/generate_resolver.dart
+dart run tool/generate_resolver.dart
 ```

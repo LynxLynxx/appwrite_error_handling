@@ -6,6 +6,8 @@
     "team_invite_already_exists": "L'utilisateur a déjà été invité ou est déjà membre de cette équipe",
     "collection_limit_exceeded": "Le nombre maximal de collections a été atteint",
     "typeError": "Désolé, une erreur s'est produite lors du traitement de votre requête. Il semble qu'un objet n'a pas pu être transformé dans la classe ou le modèle attendu. Veuillez vérifier votre saisie et réessayer",
+    "client_network_error": "Aucune connexion Internet. Veuillez vérifier votre réseau et réessayer",
+    "client_timeout": "La requête a expiré. Veuillez réessayer",
     "general_unknown": "Une erreur inconnue s'est produite. Veuillez consulter les journaux pour plus d'informations",
     "general_mock": "Les erreurs générales levées par le contrôleur fictif utilisé pour les tests",
     "general_access_forbidden": "L'accès à cette API est interdit",

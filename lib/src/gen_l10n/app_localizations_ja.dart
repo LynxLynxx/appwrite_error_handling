@@ -30,6 +30,13 @@ class AppwriteErrorLocalizationsJa extends AppwriteErrorLocalizations {
       '申し訳ありません。リクエストの処理中にエラーが発生しました。オブジェクトを期待されるクラスまたはモデルに変換できなかったようです。入力内容を確認して、もう一度お試しください';
 
   @override
+  String get client_network_error =>
+      'インターネットに接続されていません。ネットワークを確認して、もう一度お試しください';
+
+  @override
+  String get client_timeout => 'リクエストがタイムアウトしました。もう一度お試しください';
+
+  @override
   String get general_unknown => '不明なエラーが発生しました。詳細はログを確認してください';
 
   @override

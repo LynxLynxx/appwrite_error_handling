@@ -32,6 +32,14 @@ class AppwriteErrorLocalizationsTr extends AppwriteErrorLocalizations {
       'Üzgünüz, isteğiniz işlenirken bir hata oluştu. Bir nesne beklenen sınıfa veya modele dönüştürülemedi. Lütfen girdinizi kontrol edip tekrar deneyin';
 
   @override
+  String get client_network_error =>
+      'İnternet bağlantısı yok. Lütfen ağınızı kontrol edip tekrar deneyin';
+
+  @override
+  String get client_timeout =>
+      'İstek zaman aşımına uğradı. Lütfen tekrar deneyin';
+
+  @override
   String get general_unknown =>
       'Bilinmeyen bir hata oluştu. Daha fazla bilgi için lütfen günlükleri kontrol edin';
 

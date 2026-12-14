@@ -15,12 +15,14 @@ const _arbDir = 'lib/l10n';
 const _template = '$_arbDir/intl_en.arb';
 const _timeout = Duration(seconds: 30);
 
-/// ARB keys that are not in the upstream list on purpose: the two non-type
+/// ARB keys that are not in the upstream list on purpose: the non-type
 /// keys, and types that upstream removed but older servers still send. Add a
 /// key here to acknowledge its removal, otherwise `--check` keeps reporting it.
 const _keep = {
   'unknown_error',
   'typeError',
+  'client_network_error',
+  'client_timeout',
   'general_query_limit_exceeded',
   'project_unknown',
   'team_invite_already_exists',

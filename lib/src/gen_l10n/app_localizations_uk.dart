@@ -32,6 +32,14 @@ class AppwriteErrorLocalizationsUk extends AppwriteErrorLocalizations {
       'Вибачте, під час обробки вашого запиту сталася помилка. Схоже, що об\'єкт не вдалося перетворити на очікуваний клас або модель. Перевірте введені дані та спробуйте ще раз';
 
   @override
+  String get client_network_error =>
+      'Немає підключення до інтернету. Перевірте мережу та спробуйте ще раз';
+
+  @override
+  String get client_timeout =>
+      'Час очікування запиту вичерпано. Спробуйте ще раз';
+
+  @override
   String get general_unknown =>
       'Сталася невідома помилка. Додаткову інформацію дивіться в журналах';
 

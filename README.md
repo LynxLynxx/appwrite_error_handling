@@ -114,12 +114,23 @@ try {
 }
 ```
 
+### Network errors and timeouts
+
+A request that fails in transport (no connection, a connection dropped mid-request, a timeout) gets its own message instead of the generic one: "No internet connection. Please check your network and try again" or "The request timed out. Please try again", in all 16 languages. This covers `SocketException`, `http.ClientException` and `TimeoutException` (including your own `.timeout()` on the request), thrown directly or wrapped by the Appwrite SDK.
+
+TLS and certificate failures (`HandshakeException`), redirect loops and a closed HTTP client are not network errors: they keep the generic message, with the original error in `failure.cause`. On web, a CORS rejection or a missing Web platform in the Appwrite console also surfaces as `ClientException: Failed to fetch`, so it is reported as a network error.
+
+`failure.isNetworkError` is true for both network errors and timeouts, so you can offer a retry:
+
+```dart
+if (failure.isNetworkError) showRetryButton();
+```
+
 ## Roadmap
 
 Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_handling/issues):
 
 - [#2](https://github.com/LynxLynxx/appwrite_error_handling/issues/2) Separate user-facing errors from developer errors
-- [#3](https://github.com/LynxLynxx/appwrite_error_handling/issues/3) Localized network and timeout errors
 - [#4](https://github.com/LynxLynxx/appwrite_error_handling/issues/4) Keep the original error and stack trace
 - [#7](https://github.com/LynxLynxx/appwrite_error_handling/issues/7) Typed `AppwriteErrorType` enum
 - [#8](https://github.com/LynxLynxx/appwrite_error_handling/issues/8) Custom message overrides

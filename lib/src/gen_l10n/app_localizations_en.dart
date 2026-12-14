@@ -32,6 +32,13 @@ class AppwriteErrorLocalizationsEn extends AppwriteErrorLocalizations {
       'Sorry, there was an error processing your request. It seems that an object couldn\'t be transformed into the expected class or model. Please check your input and try again';
 
   @override
+  String get client_network_error =>
+      'No internet connection. Please check your network and try again';
+
+  @override
+  String get client_timeout => 'The request timed out. Please try again';
+
+  @override
   String get general_unknown =>
       'An unknown error has occurred. Please check the logs for more information';
 

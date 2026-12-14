@@ -32,6 +32,13 @@ class AppwriteErrorLocalizationsIt extends AppwriteErrorLocalizations {
       'Spiacenti, si è verificato un errore durante l\'elaborazione della richiesta. Sembra che un oggetto non sia stato convertito nella classe o nel modello previsto. Controlla i dati inseriti e riprova';
 
   @override
+  String get client_network_error =>
+      'Nessuna connessione a Internet. Controlla la rete e riprova';
+
+  @override
+  String get client_timeout => 'La richiesta è scaduta. Riprova';
+
+  @override
   String get general_unknown =>
       'Si è verificato un errore sconosciuto. Controlla i log per maggiori informazioni';
 

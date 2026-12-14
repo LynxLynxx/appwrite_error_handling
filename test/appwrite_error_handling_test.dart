@@ -1,6 +1,7 @@
 // The deprecated dartz API is kept and tested until 1.0.0.
 // ignore_for_file: deprecated_member_use_from_same_package
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
@@ -22,6 +23,14 @@ class _ConstException implements AppwriteException {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+/// A timeout whose string form does not name its class.
+class _QuietTimeout extends TimeoutException {
+  _QuietTimeout() : super(null);
+
+  @override
+  String toString() => 'gave up';
 }
 
 /// Throws from a function whose name is recognisable in a stack trace.
@@ -137,7 +146,11 @@ void main() {
   group('resolving', () {
     test('every error type in the template ARB is translated', () {
       for (final MapEntry(:key, :value) in en.entries) {
-        if (key == 'typeError') continue; // not an Appwrite type
+        // Not Appwrite types.
+        if (const {'typeError', 'client_network_error', 'client_timeout'}
+            .contains(key)) {
+          continue;
+        }
         final failure =
             resolveFailure(AppwriteException('server message', 400, key));
         expect(failure.translation, value, reason: key);
@@ -162,6 +175,123 @@ void main() {
       expect(
         resolveFailure(StateError('x')).translation,
         en['general_unknown'],
+      );
+    });
+  });
+
+  group('network errors', () {
+    const uri = 'https://cloud.appwrite.io/v1/account';
+    const lookup = SocketException(
+      "Failed host lookup: 'cloud.appwrite.io'",
+      osError: OSError('nodename nor servname provided, or not known', 8),
+    );
+    const osTimeout = SocketException(
+      'Connection timed out',
+      osError: OSError('Connection timed out', 110),
+      port: 443,
+    );
+    final timeout =
+        TimeoutException('Future not completed', const Duration(seconds: 5));
+
+    const wrongVersion = HandshakeException(
+      'Handshake error in client',
+      OSError('\n\tWRONG_VERSION_NUMBER(tls_record.cc:127)'),
+    );
+
+    void expectKind(Object error, String key) {
+      final failure = resolveFailure(error);
+      expect(failure.translation, en[key], reason: '$error');
+      final isNetwork = key != 'general_unknown';
+      expect(failure.isNetworkError, isNetwork, reason: '$error');
+    }
+
+    test('raw transport errors', () async {
+      expectKind(lookup, 'client_network_error');
+      expectKind(timeout, 'client_timeout');
+      expectKind(TimeoutException(null), 'client_timeout');
+      expectKind(_QuietTimeout(), 'client_timeout');
+      expectKind(osTimeout, 'client_timeout');
+
+      final failure =
+          (await handleResult<int>(() => throw lookup)).failureOrNull!;
+      expect(failure.isNetworkError, isTrue);
+      expect(failure.cause, same(lookup));
+    });
+
+    test('typeless AppwriteException wrapping their string form', () {
+      // As thrown by the SDK: AppwriteException(e.toString()).
+      for (final message in [
+        '$lookup',
+        // http's IOClient (1.x, then 0.13) and BrowserClient (old, then new).
+        'ClientException with $lookup, uri=$uri',
+        "ClientException: Failed host lookup: 'cloud.appwrite.io', uri=$uri",
+        'ClientException: XMLHttpRequest error., uri=$uri',
+        'ClientException: Failed to fetch, uri=$uri',
+        'ClientException: Connection closed while receiving data, uri=$uri',
+      ]) {
+        expectKind(AppwriteException(message), 'client_network_error');
+      }
+      for (final message in [
+        '$timeout',
+        '$osTimeout',
+        'ClientException with $osTimeout, uri=$uri',
+      ]) {
+        expectKind(AppwriteException(message), 'client_timeout');
+      }
+      expect('$timeout', startsWith('TimeoutException after 0:00:05'));
+      expect('$lookup', startsWith('SocketException: Failed host lookup'));
+    });
+
+    test('messages are localized', () {
+      handling.locale = const Locale('pl');
+      expect(
+        resolveFailure(lookup).translation,
+        arb('pl')['client_network_error'],
+      );
+      expect(resolveFailure(timeout).translation, arb('pl')['client_timeout']);
+    });
+
+    test('server errors and near misses are not network errors', () {
+      final typed = resolveFailure(
+        AppwriteException('$lookup', 500, 'general_server_error'),
+      );
+      expect(typed.translation, en['general_server_error']);
+      expect(typed.isNetworkError, isFalse);
+
+      for (final error in <Object>[
+        // Typeless but answered by a server or proxy (it has a status code).
+        AppwriteException('$lookup', 502, ''),
+        // Not anchored at the start.
+        AppwriteException('Upstream error: $lookup'),
+        AppwriteException('Connection to the database timed out'),
+        AppwriteException('No internet connection'),
+        AppwriteException('SocketExceptionHandler failed'),
+        AppwriteException('Invalid endpoint URL: connection'),
+        AppwriteException(),
+        StateError('Connection refused'),
+        // TLS and certificate failures; http passes them on bare.
+        wrongVersion,
+        AppwriteException('$wrongVersion'),
+        AppwriteException(
+          'HandshakeException: Handshake error in client (OS Error: '
+          'CERTIFICATE_VERIFY_FAILED: self signed '
+          'certificate(handshake.cc:393))',
+        ),
+        // Server and app bugs that http reports as a ClientException.
+        AppwriteException('ClientException: Redirect loop detected, uri=$uri'),
+        AppwriteException('ClientException: Redirect limit exceeded, uri=$uri'),
+        AppwriteException(
+          'ClientException: HTTP request failed. Client is already closed., '
+          'uri=$uri',
+        ),
+      ]) {
+        expectKind(error, 'general_unknown');
+      }
+      expect(resolveFailure(wrongVersion).cause, same(wrongVersion));
+      expect(
+        '$wrongVersion',
+        'HandshakeException: Handshake error in client (OS Error: \n'
+            '\tWRONG_VERSION_NUMBER(tls_record.cc:127))',
       );
     });
   });

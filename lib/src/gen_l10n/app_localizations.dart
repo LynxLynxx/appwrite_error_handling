@@ -95,6 +95,18 @@ abstract class AppwriteErrorLocalizations {
   /// **'Sorry, there was an error processing your request. It seems that an object couldn\'t be transformed into the expected class or model. Please check your input and try again'**
   String get typeError;
 
+  /// No description provided for @client_network_error.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please check your network and try again'**
+  String get client_network_error;
+
+  /// No description provided for @client_timeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Please try again'**
+  String get client_timeout;
+
   /// No description provided for @general_unknown.
   ///
   /// In en, this message translates to:

@@ -1,6 +1,6 @@
 ## 0.1.1
 * The example shows `failure.userMessage` instead of `translation`, as the README recommends
-* Polish: `general_rate_limit_exceeded` now says "limit żądań" instead of "limit szybkości"
+* Polish translation review: 82 of 363 messages corrected. Fixes mistranslations (`example.com` rendered as `przykład.com` in `router_domain_not_configured`, "favicon" translated as "avatar" in `avatar_remote_url_failed` and `avatar_icon_not_found`, `provider_contribution_conflict`, `user_missing_id`), rewords the user-facing messages (sign-in, sign-up, password rules, verification, MFA, rate limiting, file uploads) in natural Polish, and makes terminology consistent ("o podanym ID", "build", "endpoint", lower-case "konsola" and "twój")
 * Fixed the wording of the "Unknown AppwriteException type" log hint
 * README: the problem and a before / after at the top, network, TLS and `unknown` details moved to the end, a note that the handlers also catch programming errors; new package description
 * CI: tests on Flutter 3.24 (the lowest supported version) and runs weekly against the newest allowed dependencies

@@ -123,12 +123,12 @@ Most Appwrite errors describe a problem only a developer can fix: `router_domain
 | | Error an end user can act on | Any other error |
 | --- | --- | --- |
 | `failure.userMessage` | the detailed message | "Something went wrong. Please try again" |
-| `failure.translation` | the detailed message | the detailed message |
+| `failure.translation` | the detailed message, or your [`messageOverride`](#custom-messages) text (see `hasCustomMessage`) | the detailed message, or your `messageOverride` text |
 | `failure.isUserFacing` | `true` | `false` |
 
-Show `userMessage` in the UI. Use `translation` for logs, debug screens and internal tools. Both are localized (the generic text in all 16 languages).
+Show `userMessage` in the UI. Use `translation` for logs, debug screens and internal tools. Both are localized (the generic text in all 16 languages). The server's own text is always in `failure.exception.message`, even when [`messageOverride`](#custom-messages) replaced `translation`.
 
-"An end user can act on it" is a curated list, [`userFacingTypes`](lib/src/user_facing_types.dart): wrong credentials, sign-up and password rules, email / phone verification, MFA challenges, team invitations, rate limiting, rejected file uploads, and the two [transport failures](#network-errors-and-timeouts). Everything about the project, server, API keys, database schema, functions and so on is not on it, and neither is an unknown error. The list is deliberately short and can grow in any release.
+"An end user can act on it" is a curated list, [`userFacingTypes`](lib/src/user_facing_types.dart): wrong credentials, sign-up and password rules, email / phone verification, MFA challenges, team invitations, rate limiting, rejected file uploads, and the two [transport failures](#network-errors-and-timeouts). Everything about the project, server, API keys, database schema, functions and so on is not on it, and neither is an unknown error. The list is deliberately short and can grow in any release; to change it for your app, see [Custom messages](#custom-messages).
 
 The generic text is read when you call `userMessage`, so it follows a later locale change; `translation` keeps the language the failure was created in.
 
@@ -141,7 +141,7 @@ AppwriteErrorHandling.instance.onFailure = (failure) {
   FirebaseCrashlytics.instance.recordError(
     failure.cause ?? failure.exception,
     failure.stackTrace,
-    reason: failure.translation,
+    reason: failure.translation, // or failure.exception.message: the server's own text, never overridden
   );
   // or: Sentry.captureException(failure.cause ?? failure.exception, stackTrace: failure.stackTrace);
 };
@@ -194,11 +194,44 @@ switch (failure.type) {
 - Every `switch` needs a `default` case: new values are added in minor releases, when Appwrite adds error types, and that is not treated as a breaking change.
 - `type.value` is the type as Appwrite sends it, in lower case (`user_invalid_credentials`); `AppwriteErrorType.fromValue(string)` goes the other way. Persist and compare `value` (or the enum value itself), never `index`: the order of the values can change between releases.
 
+### Custom messages
+
+Write your own wording for any error with `messageOverride`. Return a message for the type and locale, or `null` to keep the built-in one:
+
+```dart
+AppwriteErrorHandling.instance.messageOverride = (type, locale) => switch (type) {
+  AppwriteErrorType.userInvalidCredentials =>
+    locale.languageCode == 'pl' ? 'Nieprawidłowy e-mail lub hasło' : 'Wrong email or password',
+  AppwriteErrorType.clientNetworkError => 'You are offline',
+  _ => null,
+};
+```
+
+The result becomes `failure.translation`, for server types, the two [transport failures](#network-errors-and-timeouts) and `unknown` alike. `locale` is the current error language (English when the app's language is not supported). A callback that throws is caught and logged, and the built-in message is used.
+
+Decide which errors are user-facing with `userFacingOverrides`: `true` marks a type, `false` unmarks it, and every other type keeps the built-in [`userFacingTypes`](lib/src/user_facing_types.dart):
+
+```dart
+AppwriteErrorHandling.instance.userFacingOverrides = {
+  AppwriteErrorType.projectNotFound: true, // show the detailed message
+  AppwriteErrorType.userBlocked: false, // show the generic one
+};
+```
+
+`failure.isUserFacing` (and with it `userMessage` and the [default log](#reporting-errors)) is decided in this order:
+
+1. the type's entry in `userFacingOverrides`;
+2. `true` if `messageOverride` wrote the message (`failure.hasCustomMessage`): if you wrote your own wording, `userMessage` shows it;
+3. the built-in `userFacingTypes`.
+
+- The map is read when `isUserFacing` is called, so changing it also changes failures created earlier.
+- A server type this package does not know is `AppwriteErrorType.unknown`, so it cannot be marked or overridden on its own: marking or overriding `unknown` applies to all of them, and to non-Appwrite errors such as a `TypeError`. Making `unknown` user-facing, by marking it or by overriding its message, also removes these failures from the default log (the "Unknown AppwriteException type" hint included), including errors from your own code such as a `TypeError`; set `userFacingOverrides[AppwriteErrorType.unknown] = false` or use `onFailure` to keep them.
+- `onFailure` still receives every failure, whatever the marking.
+
 ## Roadmap
 
 Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_handling/issues):
 
-- [#8](https://github.com/LynxLynxx/appwrite_error_handling/issues/8) Custom message overrides
 - [#11](https://github.com/LynxLynxx/appwrite_error_handling/issues/11) Translation review: native speakers welcome
 
 ## Contributing

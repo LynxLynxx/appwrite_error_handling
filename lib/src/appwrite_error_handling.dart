@@ -1,7 +1,9 @@
 import 'dart:ui';
 
+import 'package:appwrite_error_handling/src/appwrite_error_type.dart';
 import 'package:appwrite_error_handling/src/appwrite_failures.dart';
 import 'package:appwrite_error_handling/src/gen_l10n/app_localizations.dart';
+import 'package:appwrite_error_handling/src/user_facing_types.dart';
 import 'package:flutter/widgets.dart';
 
 /// Holds the language used for localized Appwrite error messages.
@@ -51,6 +53,57 @@ class AppwriteErrorHandling {
   ///   ([AppwriteFailure.isUserFacing]), so expected errors such as a wrong
   ///   password stay quiet. Setting a callback replaces that log.
   void Function(AppwriteFailure failure)? onFailure;
+
+  /// Your own wording for an error: return a message for `type` in
+  /// `locale`, or null to keep the built-in one.
+  ///
+  /// ```dart
+  /// AppwriteErrorHandling.instance.messageOverride = (type, locale) =>
+  ///     switch (type) {
+  ///       AppwriteErrorType.userInvalidCredentials => 'Wrong password',
+  ///       _ => null,
+  ///     };
+  /// ```
+  ///
+  /// - The result becomes [AppwriteFailure.translation] of every failure
+  ///   created by a handler or by `resolveFailure`, for server types, the
+  ///   client kinds ([AppwriteErrorType.clientNetworkError],
+  ///   [AppwriteErrorType.clientTimeout]) and [AppwriteErrorType.unknown].
+  /// - `locale` is the current error [locale] (English when the app's
+  ///   language is not supported).
+  /// - A failure with an overridden message is user-facing unless
+  ///   [userFacingOverrides] unmarks its type.
+  /// - [AppwriteErrorType.unknown] stands for every server type this package
+  ///   does not know, and for non-Appwrite errors that are not transport
+  ///   failures (such as a `TypeError`): its override applies to all of them.
+  ///   It also makes them user-facing, which removes them from the default
+  ///   log (see [onFailure]), including errors from your own code such as a
+  ///   `TypeError`. To keep them there, set
+  ///   `userFacingOverrides[AppwriteErrorType.unknown] = false` or use
+  ///   [onFailure].
+  /// - An error thrown by the callback is logged and the built-in message is
+  ///   used.
+  String? Function(AppwriteErrorType type, Locale locale)? messageOverride;
+
+  /// Marks error types as user-facing (`true`) or not (`false`), on top of
+  /// the built-in [userFacingTypes]. Decides [AppwriteFailure.isUserFacing],
+  /// and with it [AppwriteFailure.userMessage] and the default log.
+  ///
+  /// ```dart
+  /// AppwriteErrorHandling.instance.userFacingOverrides = {
+  ///   AppwriteErrorType.projectNotFound: true, // show the detailed message
+  ///   AppwriteErrorType.userBlocked: false, // show the generic one
+  /// };
+  /// ```
+  ///
+  /// - Read when [AppwriteFailure.isUserFacing] is called, so a change also
+  ///   applies to failures created earlier.
+  /// - [AppwriteErrorType.unknown] stands for every server type this package
+  ///   does not know, and for non-Appwrite errors that are not transport
+  ///   failures: marking it marks all of them, and removes them from the
+  ///   default log.
+  /// - [onFailure] still receives every failure, whatever the marking.
+  Map<AppwriteErrorType, bool> userFacingOverrides = {};
 
   AppwriteErrorLocalizations? _appLocalizations;
 

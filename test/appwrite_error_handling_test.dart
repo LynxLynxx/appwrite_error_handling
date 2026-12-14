@@ -837,4 +837,268 @@ void main() {
       expect((await handleResult(noProject)).isSuccess, isFalse);
     });
   });
+
+  group('overrides', () {
+    final logged = <(String, Object?)>[];
+    final defaultLog = logFailure;
+
+    setUp(() {
+      logged.clear();
+      logFailure =
+          (message, {error, stackTrace}) => logged.add((message, error));
+    });
+    tearDown(() {
+      handling
+        ..messageOverride = null
+        ..userFacingOverrides = {}
+        ..onFailure = null;
+      logFailure = defaultLog;
+    });
+
+    AppwriteFailure server(String type) =>
+        resolveFailure(AppwriteException('server message', 400, type));
+
+    group('messageOverride', () {
+      test('replaces one type and leaves the others untouched', () {
+        final calls = <(AppwriteErrorType, Locale)>[];
+        handling
+          ..locale = const Locale('pl')
+          ..messageOverride = (type, locale) {
+            calls.add((type, locale));
+            return type == AppwriteErrorType.userBlocked
+                ? 'Konto zablokowane'
+                : null;
+          };
+        final blocked = server('user_blocked');
+        expect(blocked.translation, 'Konto zablokowane');
+        expect(blocked.userMessage, 'Konto zablokowane');
+        expect(blocked.hasCustomMessage, isTrue);
+        expect(blocked.type, AppwriteErrorType.userBlocked);
+        expect(blocked.exceptionType, 'user_blocked');
+
+        final other = server('user_not_found');
+        expect(other.translation, arb('pl')['user_not_found']);
+        expect(other.hasCustomMessage, isFalse);
+
+        expect(calls, [
+          (AppwriteErrorType.userBlocked, const Locale('pl')),
+          (AppwriteErrorType.userNotFound, const Locale('pl')),
+        ]);
+      });
+
+      test('gets English for an unsupported language', () {
+        Locale? received;
+        handling
+          ..locale = const Locale('xx')
+          ..messageOverride = (_, locale) {
+            received = locale;
+            return null;
+          };
+        server('user_blocked');
+        expect(received, const Locale('en'));
+      });
+
+      test('returning null keeps the built-in message', () {
+        handling.messageOverride = (_, __) => null;
+        final failure = server('user_blocked');
+        expect(failure.translation, en['user_blocked']);
+        expect(failure.hasCustomMessage, isFalse);
+        expect(failure.isUserFacing, isTrue);
+        expect(server('project_unknown').isUserFacing, isFalse);
+      });
+
+      test('clearing it restores the built-in messages', () {
+        handling.messageOverride = (_, __) => 'custom';
+        expect(server('user_blocked').translation, 'custom');
+        handling.messageOverride = null;
+        expect(server('user_blocked').translation, en['user_blocked']);
+      });
+
+      test('applies to the client kinds and to unknown', () async {
+        handling.messageOverride = (type, _) => 'custom ${type.name}';
+        expect(
+          resolveFailure(const SocketException('Failed host lookup'))
+              .translation,
+          'custom clientNetworkError',
+        );
+        expect(
+          (await handleResult<int>(() => throw TimeoutException(null)))
+              .failureOrNull
+              ?.translation,
+          'custom clientTimeout',
+        );
+        // Every unrecognised server type, no type, non-Appwrite errors.
+        for (final failure in [
+          server('brand_new'),
+          server('another_new'),
+          resolveFailure(AppwriteException('x')),
+          resolveFailure(TypeError()),
+          resolveFailure(StateError('x')),
+        ]) {
+          expect(failure.translation, 'custom unknown');
+        }
+      });
+
+      test('a throwing callback falls back to the built-in message', () async {
+        handling
+          ..onFailure = (_) {}
+          ..messageOverride = (_, __) => throw StateError('override broken');
+        expect(server('user_blocked').translation, en['user_blocked']);
+        expect(
+          (await handleResult<int>(() => throw TimeoutException(null)))
+              .failureOrNull
+              ?.translation,
+          en['client_timeout'],
+        );
+        expect(resolveFailure(StateError('x')).hasCustomMessage, isFalse);
+        expect(logged, hasLength(3));
+        expect(
+          logged.map((l) => l.$1),
+          everyElement(contains('messageOverride')),
+        );
+        expect(logged.map((l) => l.$2), everyElement(isA<StateError>()));
+      });
+
+      test('reaches onFailure with the custom message', () async {
+        final reported = <AppwriteFailure>[];
+        handling
+          ..onFailure = reported.add
+          ..messageOverride = (_, __) => 'custom';
+        final failure = (await handleResult<int>(
+          () => throw AppwriteException('x', 400, 'project_unknown'),
+        ))
+            .failureOrNull;
+        expect(reported.single, same(failure));
+        expect(reported.single.translation, 'custom');
+      });
+
+      test('applies through handleOrThrow, reported once', () async {
+        final reported = <AppwriteFailure>[];
+        handling
+          ..onFailure = reported.add
+          ..messageOverride = (_, __) => 'custom';
+        AppwriteFailure? thrown;
+        try {
+          await handleOrThrow<int>(
+            () => throw AppwriteException('x', 400, 'project_unknown'),
+          );
+        } on AppwriteFailure catch (failure) {
+          thrown = failure;
+        }
+        expect(thrown?.translation, 'custom');
+        expect(thrown?.hasCustomMessage, isTrue);
+        expect(thrown?.exception.message, 'x');
+        expect(reported.single, same(thrown));
+      });
+    });
+
+    group('userFacingOverrides', () {
+      test('marking a developer type shows its detailed message', () {
+        handling.userFacingOverrides = {
+          AppwriteErrorType.projectNotFound: true,
+        };
+        final failure = server('project_not_found');
+        expect(failure.isUserFacing, isTrue);
+        expect(failure.userMessage, en['project_not_found']);
+        expect(server('project_unknown').isUserFacing, isFalse);
+      });
+
+      test('unmarking a built-in type shows the generic message', () {
+        handling.userFacingOverrides = {AppwriteErrorType.userBlocked: false};
+        final failure = server('user_blocked');
+        expect(failure.isUserFacing, isFalse);
+        expect(failure.userMessage, en['client_generic_error']);
+        expect(failure.translation, en['user_blocked']);
+        expect(server('user_invalid_credentials').isUserFacing, isTrue);
+      });
+
+      test('a custom message is user-facing unless unmarked', () {
+        handling.messageOverride = (type, _) =>
+            type == AppwriteErrorType.projectUnknown ? 'custom' : null;
+        final failure = server('project_unknown');
+        expect(failure.isUserFacing, isTrue);
+        expect(failure.userMessage, 'custom');
+
+        handling.userFacingOverrides = {
+          AppwriteErrorType.projectUnknown: false,
+        };
+        expect(failure.isUserFacing, isFalse);
+        expect(failure.userMessage, en['client_generic_error']);
+      });
+
+      test('is read when isUserFacing is called', () {
+        final developer = server('project_not_found');
+        final user = server('user_blocked');
+        expect([developer.isUserFacing, user.isUserFacing], [false, true]);
+
+        handling.userFacingOverrides = {
+          AppwriteErrorType.projectNotFound: true,
+          AppwriteErrorType.userBlocked: false,
+        };
+        expect([developer.isUserFacing, user.isUserFacing], [true, false]);
+
+        handling.userFacingOverrides.remove(AppwriteErrorType.userBlocked);
+        expect(user.isUserFacing, isTrue);
+      });
+
+      test('clearing it restores the built-in set', () {
+        handling.userFacingOverrides = {
+          AppwriteErrorType.projectNotFound: true,
+          AppwriteErrorType.userBlocked: false,
+        };
+        expect(server('project_not_found').isUserFacing, isTrue);
+        expect(server('user_blocked').isUserFacing, isFalse);
+
+        handling.userFacingOverrides = {};
+        for (final type in AppwriteErrorType.values) {
+          if (type.value.startsWith('client_') || type.value.isEmpty) continue;
+          expect(
+            server(type.value).isUserFacing,
+            userFacingTypes.contains(type),
+            reason: '$type',
+          );
+        }
+      });
+
+      test('marking unknown marks every unrecognised type', () {
+        handling.userFacingOverrides = {AppwriteErrorType.unknown: true};
+        expect(server('brand_new').isUserFacing, isTrue);
+        expect(server('another_new').isUserFacing, isTrue);
+        expect(resolveFailure(StateError('x')).isUserFacing, isTrue);
+      });
+
+      test('the default log follows the marking', () {
+        handling.userFacingOverrides = {
+          AppwriteErrorType.projectNotFound: true,
+          AppwriteErrorType.userBlocked: false,
+        };
+        server('project_not_found');
+        expect(logged, isEmpty);
+        server('user_blocked');
+        expect(logged.single.$1, en['user_blocked']);
+
+        // A custom message is quiet too, unless unmarked.
+        logged.clear();
+        handling.messageOverride = (_, __) => 'custom';
+        server('project_unknown');
+        expect(logged, isEmpty);
+        server('user_blocked');
+        expect(logged.single.$1, 'custom');
+      });
+
+      test('onFailure still receives every failure', () {
+        final reported = <AppwriteFailure>[];
+        handling
+          ..onFailure = reported.add
+          ..userFacingOverrides = {
+            AppwriteErrorType.projectNotFound: true,
+            AppwriteErrorType.userBlocked: false,
+          };
+        server('project_not_found');
+        server('user_blocked');
+        expect(reported.map((f) => f.isUserFacing), [true, false]);
+        expect(logged, isEmpty);
+      });
+    });
+  });
 }

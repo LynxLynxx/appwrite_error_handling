@@ -48,6 +48,32 @@ void reportFailure(AppwriteFailure failure) {
   }
 }
 
+/// [failure] with the text of `AppwriteErrorHandling.instance.messageOverride`
+/// for its type, if that returns one. Never throws.
+AppwriteFailure withMessageOverride(AppwriteFailure failure) {
+  final handling = AppwriteErrorHandling.instance;
+  final override = handling.messageOverride;
+  if (override == null) return failure;
+  try {
+    final message = override(failure.type, handling.locale);
+    if (message == null) return failure;
+    return AppwriteFailure(
+      message,
+      failure.exception,
+      cause: failure.cause,
+      stackTrace: failure.stackTrace,
+      hasCustomMessage: true,
+    );
+  } on Object catch (error, stackTrace) {
+    logFailure(
+      'messageOverride threw; the built-in message is used',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    return failure;
+  }
+}
+
 void _logDefault(AppwriteFailure failure) {
   final exception = failure.exception;
   // A server type this package does not know yet.

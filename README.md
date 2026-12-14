@@ -142,7 +142,7 @@ dart run tool/sync_errors.dart --check   # list new, changed and removed types; 
 dart run tool/sync_errors.dart           # update lib/l10n/intl_en.arb
 ```
 
-Both read Appwrite's `main` branch; add a tag or branch name as an argument to read another one. The script also lists the keys each language file is missing. After an update, translate those keys and regenerate as above.
+Both read Appwrite's `main` branch; add a tag or branch name as an argument to read another one. The script stops with an error (exit code 2) when it finds anything in `errors.php` that it cannot read, and names that part. This also happens for some older tags that contain a malformed entry, for example `1.6.0`. The script also lists the keys each language file is missing. After an update, translate those keys and regenerate as above.
 
 Types that Appwrite removed stay in the ARB files, because older servers still send them. To acknowledge a removal, add the key to `_keep` in `tool/sync_errors.dart`.
 

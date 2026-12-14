@@ -106,5 +106,58 @@ ${_entry('USER_NOT_FOUND', description: r"'User with ID \'%s\' not found.'")}${_
     test('throws on a file without entries', () {
       expect(() => _parse(''), throwsFormatException);
     });
+
+    test('accepts further scalar settings after the code', () {
+      final result = _parse("""
+    Exception::USER_NOT_FOUND => [
+        'name' => Exception::USER_NOT_FOUND,
+        'description' => 'Text.',
+        'code' => 404,
+        'publish' => false,
+    ],
+""");
+      expect(result, {'user_not_found': 'Text'});
+    });
+
+    const object = "'team_not_found' => new ErrorDef('team_not_found', 'T')";
+    final unreadableFiles = {
+      'tab-indented object entry': _file('$valid\t$object,\n'),
+      'two-space-indented object entry': _file('$valid  $object,\n'),
+      'object entry on the line of a closing bracket':
+          _file('${valid.trimRight()} $object,\n'),
+      'another file merged with +':
+          "<?php\n\nreturn [\n$valid] + require __DIR__ . '/extra.php';\n",
+      'another file merged with array_merge':
+          "<?php\n\nreturn array_merge([\n$valid], require 'extra.php');\n",
+      'code after the array': "<?php\n\n\$errors = [\n$valid];\n"
+          "\$errors['team_not_found'] = new ErrorDef('T');\n"
+          'return \$errors;\n',
+      'an entry appended after the array':
+          '${_file(valid)}\n\$errors[] = $object;\n',
+    };
+    for (final MapEntry(key: style, value: file) in unreadableFiles.entries) {
+      test('throws on $style', () {
+        expect(
+          () => parseErrors(exceptionPhp: _exception, errorsPhp: file),
+          throwsFormatException,
+        );
+      });
+    }
+
+    test('names the part it could not read', () {
+      expect(
+        () => _parse('$valid    $object,\n'),
+        throwsA(isA<FormatException>().having(
+            (e) => e.message, 'message', contains("'team_not_found' => new"))),
+      );
+    });
+
+    // Known limit: comments are skipped, as PHP skips them. An entry that is
+    // commented out, or that lives in a file errors.php does not mention, is
+    // not seen and not reported.
+    test('ignores a commented-out entry', () {
+      final result = _parse('$valid    // $object,\n    /* $object, */\n');
+      expect(result, {'user_not_found': 'Text'});
+    });
   });
 }

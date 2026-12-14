@@ -114,10 +114,14 @@ Future<void> main(List<String> args) async {
 
 /// Maps each error type (lowercase) to its cleaned English description.
 ///
-/// Throws a [FormatException] on anything it cannot read. The entries it
-/// understands are counted against three independent counts of what the file
-/// contains, so an entry written in another style stops the script instead of
-/// being skipped or reported as removed.
+/// Throws a [FormatException] on anything it cannot read. Guarantee: once the
+/// understood entries (`Exception::X => ['name' => Exception::X,
+/// 'description' => ..., 'code' => n, ...]`) and the comments are taken out of
+/// errors.php, nothing may be left except `<?php`, `declare`/`use` lines,
+/// `return [` and `];`. Whatever else is left (an entry in another style, a
+/// `require` merged into the array, code after it) is named in the error.
+/// Not detected: entries that exist only in another file which errors.php
+/// does not mention, and anything inside a comment.
 Map<String, String> parseErrors({
   required String exceptionPhp,
   required String errorsPhp,
@@ -131,24 +135,31 @@ Map<String, String> parseErrors({
   };
   final typeLiteral = RegExp(r"^'([^'\\]+)'$");
 
-  final blocks = RegExp(
+  final entry = RegExp(
     r"Exception::([A-Z0-9_]+)\s*=>\s*\[\s*'name'\s*=>\s*Exception::\1,"
-    r"\s*'description'\s*=>\s*(.*?),\s*'code'",
+    r"\s*'description'\s*=>\s*(.*?),\s*'code'\s*=>\s*\d+"
+    // Further scalar settings, such as 'publish' => false.
+    r"(?:,\s*'\w+'\s*=>\s*(?:true|false|\d+))*,?\s*\],?",
     dotAll: true,
-  ).allMatches(errorsPhp).toList();
-  final counts = {
-    // Any top-level line of the returned array that is not a comment or a
-    // closing bracket, whatever the entry looks like.
-    'top-level entries':
-        RegExp(r'^ {4}[^\s/*\]]', multiLine: true).allMatches(errorsPhp).length,
-    'description keys':
-        RegExp(r"""['"]description['"]\s*=>""").allMatches(errorsPhp).length,
-    'Exception:: array keys':
-        RegExp(r'Exception::[A-Z0-9_]+\s*=>\s*\[').allMatches(errorsPhp).length,
-  };
-  if (blocks.isEmpty || counts.values.any((c) => c != blocks.length)) {
+  );
+  final blocks = entry.allMatches(errorsPhp).toList();
+  final leftover = errorsPhp
+      .replaceAll(entry, '')
+      .replaceAll(RegExp(r'/\*.*?\*/', dotAll: true), '')
+      .replaceAll(RegExp(r'(//|#).*'), '')
+      .replaceAll(
+          RegExp(r'^\s*(<\?php|(declare|use)\b[^;\n]*;)\s*$', multiLine: true),
+          '')
+      .split('\n')
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
+      .toList();
+  if (blocks.isEmpty || leftover.join('\n') != 'return [\n];') {
+    final unexpected = leftover.where((l) => l != 'return [' && l != '];');
     throw FormatException(
-        'errors.php: understood ${blocks.length} entries, but found $counts.');
+        'errors.php: understood ${blocks.length} entries, but could not read '
+        '${unexpected.isEmpty ? 'the array around them' : 'this part'}:\n'
+        '${unexpected.take(12).map((l) => '  $l').join('\n')}');
   }
 
   final literal = RegExp(

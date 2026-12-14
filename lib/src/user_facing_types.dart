@@ -9,8 +9,9 @@ import 'package:appwrite_error_handling/src/appwrite_error_type.dart';
 /// someone who has never heard of Appwrite. The set can grow in any release.
 ///
 /// To ask about a failure, read `AppwriteFailure.isUserFacing` instead of
-/// calling `contains` here: per-type overrides are planned, and the two
-/// will then differ.
+/// calling `contains` here: it also applies
+/// `AppwriteErrorHandling.instance.userFacingOverrides` and custom messages
+/// from `messageOverride`.
 const Set<AppwriteErrorType> userFacingTypes = {
   // Transport: the device is offline or slow; the user can retry.
   AppwriteErrorType.clientNetworkError,

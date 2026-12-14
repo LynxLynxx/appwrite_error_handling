@@ -21,6 +21,7 @@ class AppwriteFailure extends Equatable implements Exception {
     this.exception, {
     this.cause,
     this.stackTrace,
+    this.hasCustomMessage = false,
   });
 
   /// Localized error message, with all the detail Appwrite gives. Written
@@ -37,6 +38,13 @@ class AppwriteFailure extends Equatable implements Exception {
 
   /// Where [cause] was thrown, for crash reporting. Not part of equality.
   final StackTrace? stackTrace;
+
+  /// Whether [translation] came from
+  /// `AppwriteErrorHandling.instance.messageOverride` rather than from this
+  /// package. Makes the failure user-facing unless
+  /// `AppwriteErrorHandling.instance.userFacingOverrides` unmarks its [type].
+  /// Not part of equality.
+  final bool hasCustomMessage;
 
   /// The Appwrite error type, such as `user_not_found`; empty when the
   /// exception has none.
@@ -81,10 +89,21 @@ class AppwriteFailure extends Equatable implements Exception {
   bool get isNetworkError => clientErrorType(exception, cause) != null;
 
   /// Whether [translation] is something an end user can understand and act
-  /// on (wrong password, rate limit, no connection, ...): whether [type] is
-  /// in [userFacingTypes]. Never true for [AppwriteErrorType.unknown].
+  /// on (wrong password, rate limit, no connection, ...). The first of these
+  /// that applies:
+  ///
+  /// 1. the entry for [type] in
+  ///    `AppwriteErrorHandling.instance.userFacingOverrides`;
+  /// 2. true when [hasCustomMessage];
+  /// 3. whether [type] is in [userFacingTypes] (never
+  ///    [AppwriteErrorType.unknown]).
+  ///
+  /// Read when called, so a change to `userFacingOverrides` also applies to
+  /// failures created earlier.
   // The only place that decides it; [userMessage] and the default log follow.
-  bool get isUserFacing => userFacingTypes.contains(type);
+  bool get isUserFacing =>
+      AppwriteErrorHandling.instance.userFacingOverrides[type] ??
+      (hasCustomMessage || userFacingTypes.contains(type));
 
   /// The message to show in the UI: [translation] when [isUserFacing],
   /// otherwise a generic "Something went wrong. Please try again" in

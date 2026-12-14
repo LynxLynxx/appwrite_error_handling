@@ -30,9 +30,11 @@ import 'package:flutter/foundation.dart';
 /// one your own code built never is.
 AppwriteFailure resolveFailure(Object error, [StackTrace? stackTrace]) {
   if (error is AppwriteFailure) return error;
-  final failure = error is AppwriteException
-      ? resolveAppwriteFailure(error, stackTrace)
-      : resolveCommonFailure(error, stackTrace);
+  final failure = withMessageOverride(
+    error is AppwriteException
+        ? resolveAppwriteFailure(error, stackTrace)
+        : resolveCommonFailure(error, stackTrace),
+  );
   reportFailure(failure);
   return failure;
 }

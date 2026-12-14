@@ -1,5 +1,9 @@
 # Appwrite Error Handling
 
+[![pub package](https://img.shields.io/pub/v/appwrite_error_handling.svg)](https://pub.dev/packages/appwrite_error_handling)
+[![pub points](https://img.shields.io/pub/points/appwrite_error_handling)](https://pub.dev/packages/appwrite_error_handling/score)
+[![license](https://img.shields.io/github/license/LynxLynxx/appwrite_error_handling)](LICENSE)
+
 Turns errors from the [Appwrite](https://appwrite.io/) SDK into localized, user-presentable messages. Wrap a request once and get the result in the style your project uses: dartz `Either`, a sealed `AppwriteResult`, or a plain `try` / `catch`.
 
 ## Features
@@ -9,6 +13,16 @@ Turns errors from the [Appwrite](https://appwrite.io/) SDK into localized, user-
 - **No setup required:** messages use the device language, falling back to English.
 - **Three styles:** `handleResponse` (`Either`), `handleResult` (`AppwriteResult`), `handleOrThrow` (exceptions).
 - Works with every `appwrite` SDK from 13 to 29.
+
+## Installation
+
+```sh
+flutter pub add appwrite_error_handling
+```
+
+```dart
+import 'package:appwrite_error_handling/appwrite_error_handling.dart';
+```
 
 ## Language
 
@@ -91,6 +105,17 @@ try {
   showError(resolveFailure(e).translation);
 }
 ```
+
+## Roadmap
+
+Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_handling/issues):
+
+- [#2](https://github.com/LynxLynxx/appwrite_error_handling/issues/2) Separate user-facing errors from developer errors
+- [#3](https://github.com/LynxLynxx/appwrite_error_handling/issues/3) Localized network and timeout errors
+- [#4](https://github.com/LynxLynxx/appwrite_error_handling/issues/4) Keep the original error and stack trace
+- [#7](https://github.com/LynxLynxx/appwrite_error_handling/issues/7) Typed `AppwriteErrorType` enum
+- [#8](https://github.com/LynxLynxx/appwrite_error_handling/issues/8) Custom message overrides
+- [#11](https://github.com/LynxLynxx/appwrite_error_handling/issues/11) Translation review: native speakers welcome
 
 ## Contributing
 

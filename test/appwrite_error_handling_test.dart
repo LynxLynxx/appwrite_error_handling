@@ -528,9 +528,9 @@ void main() {
         AppwriteException('$selfSigned', 502, ''),
         AppwriteException('Upstream error: $selfSigned'),
         AppwriteException('HandshakeExceptionHandler failed'),
-        // Not matched: a bare TlsException is a SecurityContext setup error
-        // (or a TLS failure after the handshake, which http turns into a
-        // ClientException), and dart:io never throws CertificateException.
+        // Not matched: a bare TlsException is not a handshake failure (a
+        // SecurityContext or connection setup error, or a TLS failure on an
+        // established connection); dart:io never throws CertificateException.
         const TlsException('Failure trusting builtin roots'),
         AppwriteException('${const TlsException('Set SNI host name')}'),
         const CertificateException('bad certificate'),

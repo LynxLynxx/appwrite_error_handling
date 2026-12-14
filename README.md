@@ -177,7 +177,7 @@ A request whose secure connection cannot be set up (a `HandshakeException`: an u
 
 The message is written for end users, so the type is in `userFacingTypes` and the default log is quiet for it. If you are debugging a self-signed certificate, the original error is in `failure.cause` (the `HandshakeException`, or the SDK's `AppwriteException` carrying its text) and reaches your [`onFailure`](#reporting-errors) callback. For a development server with a self-signed certificate, see `setSelfSigned()` on the Appwrite `Client`.
 
-Only `HandshakeException` counts: `dart:io` never throws `CertificateException`, and a bare `TlsException` comes from setting up a `SecurityContext` (a developer error, so it keeps the generic message and is logged). On web the browser reports a certificate failure like any other failed request (`ClientException: Failed to fetch`), so there it is a network error.
+Only `HandshakeException` counts: `dart:io` never throws `CertificateException`, and a bare `TlsException` is not a handshake failure (mostly a `SecurityContext` set up wrongly, a developer error), so it keeps the generic message and is logged. On web the browser reports a certificate failure like any other failed request (`ClientException: Failed to fetch`), so there it is a network error.
 
 ### Reacting to a specific error
 

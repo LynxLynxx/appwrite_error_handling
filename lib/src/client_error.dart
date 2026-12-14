@@ -10,9 +10,9 @@ import 'package:appwrite/src/exception.dart';
 // `AppwriteException(e.toString())`, and so that lib/ needs no dart:io.
 // Of the TLS family only HandshakeException: dart:io never throws
 // CertificateException (a failed certificate check is a HandshakeException
-// with CERTIFICATE_VERIFY_FAILED), and a bare TlsException is a
-// SecurityContext setup error, or a TLS failure after the handshake, which
-// HttpClient passes on as an HttpException (so http's ClientException).
+// with CERTIFICATE_VERIFY_FAILED), and a bare TlsException is not a
+// handshake failure: a SecurityContext or connection setup error, or a TLS
+// failure on a connection that was already established.
 final _transportError =
     RegExp(r'^(Client|Socket|Timeout|Handshake)Exception\b');
 

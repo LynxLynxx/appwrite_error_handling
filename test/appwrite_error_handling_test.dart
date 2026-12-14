@@ -179,6 +179,94 @@ void main() {
     });
   });
 
+  group('type', () {
+    // ARB keys that are messages, not error types.
+    const notTypes = {'unknown_error', 'typeError'};
+    AppwriteErrorType typeOf(String? type) =>
+        AppwriteFailure('t', AppwriteException('x', 400, type)).type;
+
+    test('every Appwrite type in the template ARB has a value', () {
+      final types = en.keys.toSet().difference(notTypes);
+      expect(types, hasLength(en.length - 2));
+      for (final key in types) {
+        final type = typeOf(key);
+        expect(type, isNot(AppwriteErrorType.unknown), reason: key);
+        expect(type.value, key.toLowerCase(), reason: key);
+        expect(AppwriteErrorType.fromValue(type.value), type, reason: key);
+        expect(resolveFailure(AppwriteException('x', 400, key)).type, type);
+      }
+      expect(
+        AppwriteErrorType.values.map((t) => t.value).toSet(),
+        {'', for (final key in types) key.toLowerCase()},
+      );
+      expect(AppwriteErrorType.values, hasLength(types.length + 1));
+    });
+
+    test('names are the camelCase wire type', () {
+      expect(
+        typeOf('user_invalid_credentials'),
+        AppwriteErrorType.userInvalidCredentials,
+      );
+      expect(
+        typeOf('user_oauth2_bad_request'),
+        AppwriteErrorType.userOauth2BadRequest,
+      );
+      expect(typeOf('general_unknown'), AppwriteErrorType.generalUnknown);
+      for (final type in AppwriteErrorType.values.skip(1)) {
+        expect(
+          type.name,
+          type.value.replaceAllMapped(
+            RegExp('_(.)'),
+            (m) => m[1]!.toUpperCase(),
+          ),
+        );
+      }
+    });
+
+    test('lookup ignores case', () {
+      // Appwrite sends these two types in upper case.
+      expect(
+        typeOf('ATTRIBUTE_TYPE_NOT_SUPPORTED'),
+        AppwriteErrorType.attributeTypeNotSupported,
+      );
+      expect(
+        typeOf('COLUMN_TYPE_NOT_SUPPORTED'),
+        AppwriteErrorType.columnTypeNotSupported,
+      );
+      expect(typeOf('User_Not_Found'), AppwriteErrorType.userNotFound);
+    });
+
+    test('unknown for null, empty, unrecognised and non-type keys', () {
+      for (final type in [null, '', 'nope', 'unknown', ...notTypes]) {
+        expect(typeOf(type), AppwriteErrorType.unknown, reason: '$type');
+      }
+      expect(AppwriteErrorType.unknown.value, isEmpty);
+      expect(
+        const AppwriteFailure('t', _ConstException()).type,
+        AppwriteErrorType.unknown,
+      );
+      expect(resolveFailure(StateError('x')).type, AppwriteErrorType.unknown);
+      // exceptionType is unchanged: the raw string.
+      expect(
+        resolveFailure(AppwriteException('', 400, 'Nope')).exceptionType,
+        'Nope',
+      );
+    });
+
+    test('can be switched on', () {
+      String describe(AppwriteErrorType type) => switch (type) {
+            AppwriteErrorType.userInvalidCredentials => 'credentials',
+            AppwriteErrorType.clientNetworkError ||
+            AppwriteErrorType.clientTimeout =>
+              'offline',
+            _ => 'other',
+          };
+      expect(describe(typeOf('user_invalid_credentials')), 'credentials');
+      expect(describe(resolveFailure(TimeoutException(null)).type), 'offline');
+      expect(describe(typeOf('user_not_found')), 'other');
+    });
+  });
+
   group('network errors', () {
     const uri = 'https://cloud.appwrite.io/v1/account';
     const lookup = SocketException(
@@ -203,6 +291,15 @@ void main() {
       expect(failure.translation, en[key], reason: '$error');
       final isNetwork = key != 'general_unknown';
       expect(failure.isNetworkError, isNetwork, reason: '$error');
+      expect(
+        failure.type,
+        switch (key) {
+          'client_network_error' => AppwriteErrorType.clientNetworkError,
+          'client_timeout' => AppwriteErrorType.clientTimeout,
+          _ => AppwriteErrorType.unknown,
+        },
+        reason: '$error',
+      );
     }
 
     test('raw transport errors', () async {

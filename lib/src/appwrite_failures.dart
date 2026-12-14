@@ -1,6 +1,7 @@
 // The barrel pulls in dart:io (via package_info_plus), which breaks WASM.
 // ignore: implementation_imports
 import 'package:appwrite/src/exception.dart';
+import 'package:appwrite_error_handling/src/appwrite_error_type.dart';
 import 'package:appwrite_error_handling/src/client_error.dart';
 import 'package:equatable/equatable.dart';
 
@@ -36,6 +37,17 @@ class AppwriteFailure extends Equatable implements Exception {
   /// The Appwrite error type, such as `user_not_found`; empty when the
   /// exception has none.
   String get exceptionType => exception.type ?? '';
+
+  /// What went wrong, as a value to `switch` on. Resolved from the
+  /// exception's type, ignoring case:
+  ///
+  /// - [AppwriteErrorType.clientNetworkError] or
+  ///   [AppwriteErrorType.clientTimeout] when [isNetworkError] is true;
+  /// - [AppwriteErrorType.unknown] when there is no type, or it is one this
+  ///   package does not know. [exceptionType] still has the raw string.
+  AppwriteErrorType get type => AppwriteErrorType.fromValue(
+        clientErrorType(exception, cause) ?? exception.type,
+      );
 
   /// The HTTP status code of the error, if any.
   int? get exceptionCode => exception.code;

@@ -55,7 +55,8 @@ Every style gives you an `AppwriteFailure` with:
 
 - `translation`: the localized message,
 - `exception`: the original `AppwriteException`,
-- `exceptionType` / `exceptionCode`: shortcuts to its type and HTTP code,
+- `type`: what went wrong as an `AppwriteErrorType`, to [`switch` on](#reacting-to-a-specific-error),
+- `exceptionType` / `exceptionCode`: shortcuts to its raw type string and HTTP code,
 - `cause` / `stackTrace`: the object that was actually thrown (also for non-Appwrite errors) and where, for crash reporting. Both are ignored by `==`. An `AppwriteFailure` thrown by the request itself is passed on unchanged, so these stay as it was constructed.
 
 Pick the style your project already uses; they all resolve errors the same way:
@@ -126,13 +127,34 @@ TLS and certificate failures (`HandshakeException`), redirect loops and a closed
 if (failure.isNetworkError) showRetryButton();
 ```
 
+### Reacting to a specific error
+
+`failure.type` is an `AppwriteErrorType`: one value per Appwrite error type, named after it in camelCase (`user_invalid_credentials` is `userInvalidCredentials`), so a typo does not compile and the IDE completes the names:
+
+```dart
+switch (failure.type) {
+  case AppwriteErrorType.userInvalidCredentials:
+    highlightPasswordField();
+  case AppwriteErrorType.userBlocked:
+    showContactSupport();
+  case AppwriteErrorType.clientNetworkError || AppwriteErrorType.clientTimeout:
+    showRetryButton();
+  default:
+    showError(failure.translation);
+}
+```
+
+- `clientNetworkError` and `clientTimeout` are not Appwrite types: they are the two [transport failures](#network-errors-and-timeouts) above.
+- A type this package does not know (for example from a newer server), or no type at all, is `AppwriteErrorType.unknown`. `failure.exceptionType` still has the raw string. `unknown` is not the server type `general_unknown`, which is `generalUnknown`.
+- Keep the `default` case: values are added when the Appwrite error list is synced.
+- `type.value` is the type as Appwrite sends it, in lower case (`user_invalid_credentials`); `AppwriteErrorType.fromValue(string)` goes the other way.
+
 ## Roadmap
 
 Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_handling/issues):
 
 - [#2](https://github.com/LynxLynxx/appwrite_error_handling/issues/2) Separate user-facing errors from developer errors
 - [#4](https://github.com/LynxLynxx/appwrite_error_handling/issues/4) Keep the original error and stack trace
-- [#7](https://github.com/LynxLynxx/appwrite_error_handling/issues/7) Typed `AppwriteErrorType` enum
 - [#8](https://github.com/LynxLynxx/appwrite_error_handling/issues/8) Custom message overrides
 - [#11](https://github.com/LynxLynxx/appwrite_error_handling/issues/11) Translation review: native speakers welcome
 

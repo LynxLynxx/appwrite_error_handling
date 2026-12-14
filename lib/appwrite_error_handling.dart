@@ -1,4 +1,5 @@
 export 'src/appwrite_error_handling.dart';
+export 'src/appwrite_error_type.dart';
 export 'src/appwrite_failures.dart';
 export 'src/appwrite_result.dart';
 export 'src/error_handlers.dart';

@@ -6,6 +6,8 @@
     "team_invite_already_exists": "Użytkownik został już zaproszony lub jest już członkiem tego zespołu",
     "collection_limit_exceeded": "Osiągnięto maksymalną liczbę kolekcji",
     "typeError": "Przepraszamy, wystąpił błąd podczas przetwarzania Twojego żądania. Wygląda na to, że obiektu nie można przekonwertować na oczekiwaną klasę lub model. Sprawdź swoje dane wejściowe i spróbuj ponownie",
+    "client_network_error": "Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie",
+    "client_timeout": "Przekroczono limit czasu żądania. Spróbuj ponownie",
     "general_unknown": "Wystąpił nieznany błąd. Sprawdź dzienniki, aby uzyskać więcej informacji",
     "general_mock": "Ogólne błędy wygenerowane przez kontroler mocka używanego do testowania",
     "general_access_forbidden": "Dostęp do tego API jest zabroniony",

@@ -32,6 +32,14 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Przepraszamy, wystąpił błąd podczas przetwarzania Twojego żądania. Wygląda na to, że obiektu nie można przekonwertować na oczekiwaną klasę lub model. Sprawdź swoje dane wejściowe i spróbuj ponownie';
 
   @override
+  String get client_network_error =>
+      'Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie';
+
+  @override
+  String get client_timeout =>
+      'Przekroczono limit czasu żądania. Spróbuj ponownie';
+
+  @override
   String get general_unknown =>
       'Wystąpił nieznany błąd. Sprawdź dzienniki, aby uzyskać więcej informacji';
 

@@ -30,6 +30,12 @@ class AppwriteErrorLocalizationsKo extends AppwriteErrorLocalizations {
       '죄송합니다. 요청을 처리하는 중 오류가 발생했습니다. 객체를 필요한 클래스 또는 모델로 변환하지 못한 것 같습니다. 입력 내용을 확인한 후 다시 시도하세요';
 
   @override
+  String get client_network_error => '인터넷에 연결되어 있지 않습니다. 네트워크를 확인한 후 다시 시도하세요';
+
+  @override
+  String get client_timeout => '요청 시간이 초과되었습니다. 다시 시도하세요';
+
+  @override
   String get general_unknown => '알 수 없는 오류가 발생했습니다. 자세한 내용은 로그를 확인하세요';
 
   @override

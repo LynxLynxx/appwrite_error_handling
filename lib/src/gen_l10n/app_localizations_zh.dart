@@ -29,6 +29,12 @@ class AppwriteErrorLocalizationsZh extends AppwriteErrorLocalizations {
   String get typeError => '对不起，处理您的请求时出错。似乎无法将对象转换为预期的类或模型。请检查您的输入并重试';
 
   @override
+  String get client_network_error => '无网络连接。请检查您的网络并重试';
+
+  @override
+  String get client_timeout => '请求超时。请重试';
+
+  @override
   String get general_unknown => '发生未知错误。请检查日志以获取更多信息';
 
   @override

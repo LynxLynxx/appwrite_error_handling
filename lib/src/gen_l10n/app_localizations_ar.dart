@@ -32,6 +32,13 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
       'عفواً، حدث خطأ أثناء معالجة طلبك. يبدو أن الكائن لا يمكن تحويله إلى النوع أو النموذج المتوقع. يرجى التحقق من إدخالك والمحاولة مرة أخرى';
 
   @override
+  String get client_network_error =>
+      'لا يوجد اتصال بالإنترنت. يرجى التحقق من الشبكة والمحاولة مرة أخرى';
+
+  @override
+  String get client_timeout => 'انتهت مهلة الطلب. يرجى المحاولة مرة أخرى';
+
+  @override
   String get general_unknown =>
       'حدث خطأ غير معروف. يرجى التحقق من السجلات للحصول على مزيد من المعلومات';
 

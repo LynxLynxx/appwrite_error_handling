@@ -32,6 +32,13 @@ class AppwriteErrorLocalizationsFr extends AppwriteErrorLocalizations {
       'Désolé, une erreur s\'est produite lors du traitement de votre requête. Il semble qu\'un objet n\'a pas pu être transformé dans la classe ou le modèle attendu. Veuillez vérifier votre saisie et réessayer';
 
   @override
+  String get client_network_error =>
+      'Aucune connexion Internet. Veuillez vérifier votre réseau et réessayer';
+
+  @override
+  String get client_timeout => 'La requête a expiré. Veuillez réessayer';
+
+  @override
   String get general_unknown =>
       'Une erreur inconnue s\'est produite. Veuillez consulter les journaux pour plus d\'informations';
 

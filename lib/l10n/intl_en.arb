@@ -6,6 +6,8 @@
     "team_invite_already_exists": "User has already been invited or is already a member of this team",
     "collection_limit_exceeded": "The maximum number of collections has been reached",
     "typeError": "Sorry, there was an error processing your request. It seems that an object couldn't be transformed into the expected class or model. Please check your input and try again",
+    "client_network_error": "No internet connection. Please check your network and try again",
+    "client_timeout": "The request timed out. Please try again",
     "general_unknown": "An unknown error has occurred. Please check the logs for more information",
     "general_mock": "General errors thrown by the mock controller used for testing",
     "general_access_forbidden": "Access to this API is forbidden",

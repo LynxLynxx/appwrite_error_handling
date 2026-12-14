@@ -1,6 +1,7 @@
 // The barrel pulls in dart:io (via package_info_plus), which breaks WASM.
 // ignore: implementation_imports
 import 'package:appwrite/src/exception.dart';
+import 'package:appwrite_error_handling/src/client_error.dart';
 import 'package:equatable/equatable.dart';
 
 /// An Appwrite error with a localized, user-presentable [translation].
@@ -38,6 +39,12 @@ class AppwriteFailure extends Equatable implements Exception {
 
   /// The HTTP status code of the error, if any.
   int? get exceptionCode => exception.code;
+
+  /// Whether the request never got an answer from the server: no connection
+  /// (`SocketException`, `ClientException`, `HandshakeException`) or a
+  /// timeout (`TimeoutException`). True for both, so it is the one check for
+  /// "offer a retry". Does not depend on the language of [translation].
+  bool get isNetworkError => clientErrorType(exception, cause) != null;
 
   @override
   List<Object?> get props => [translation, exception];

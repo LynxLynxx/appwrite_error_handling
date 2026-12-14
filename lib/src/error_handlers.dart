@@ -6,6 +6,7 @@ import 'package:appwrite/src/exception.dart';
 import 'package:appwrite_error_handling/src/appwrite_error_handling.dart';
 import 'package:appwrite_error_handling/src/appwrite_failures.dart';
 import 'package:appwrite_error_handling/src/appwrite_result.dart';
+import 'package:appwrite_error_handling/src/client_error.dart';
 import 'package:appwrite_error_handling/src/error_translations.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
@@ -94,7 +95,11 @@ AppwriteFailure resolveAppwriteFailure(
 ]) {
   final translations = AppwriteErrorHandling.instance.appLocalizations;
   final type = e.type ?? '';
-  final translation = translateErrorType(translations, type.toLowerCase());
+  // The SDK wraps transport errors as a typeless AppwriteException.
+  final translation = translateErrorType(
+    translations,
+    clientErrorType(e) ?? type.toLowerCase(),
+  );
   // Client-side errors (network, invalid endpoint) have no type; only log
   // server types this package does not know yet.
   if (translation == null && type.isNotEmpty) {
@@ -112,13 +117,19 @@ AppwriteFailure resolveAppwriteFailure(
 }
 
 /// Converts a non-Appwrite error into an [AppwriteFailure] with a generic
-/// message (a dedicated one for [TypeError]).
+/// message (a dedicated one for [TypeError], network errors and timeouts).
 @visibleForTesting
 AppwriteFailure resolveCommonFailure(Object e, [StackTrace? stackTrace]) {
   final translations = AppwriteErrorHandling.instance.appLocalizations;
+  final exception = AppwriteException(e.toString());
+  // '' is no ARB key, so anything else stays generic.
+  final clientError = clientErrorType(exception, e) ?? '';
   return AppwriteFailure(
-    e is TypeError ? translations.typeError : translations.general_unknown,
-    AppwriteException(e.toString()),
+    e is TypeError
+        ? translations.typeError
+        : translateErrorType(translations, clientError) ??
+            translations.general_unknown,
+    exception,
     cause: e,
     stackTrace: stackTrace,
   );

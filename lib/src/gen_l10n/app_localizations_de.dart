@@ -32,6 +32,14 @@ class AppwriteErrorLocalizationsDe extends AppwriteErrorLocalizations {
       'Es ist ein Fehler beim Verarbeiten Ihrer Anfrage aufgetreten. Offenbar konnte ein Objekt nicht in die erwartete Klasse oder das erwartete Modell transformiert werden. Überprüfen Sie bitte Ihre Eingabe und versuchen Sie es erneut';
 
   @override
+  String get client_network_error =>
+      'Keine Internetverbindung. Bitte überprüfen Sie Ihr Netzwerk und versuchen Sie es erneut';
+
+  @override
+  String get client_timeout =>
+      'Zeitüberschreitung bei der Anfrage. Bitte versuchen Sie es erneut';
+
+  @override
   String get general_unknown =>
       'Ein unbekannter Fehler ist aufgetreten. Bitte überprüfen Sie die Protokolle für weitere Informationen';
 

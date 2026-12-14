@@ -6,6 +6,8 @@
     "team_invite_already_exists": "Benutzer wurde bereits eingeladen oder ist bereits Mitglied dieses Teams",
     "collection_limit_exceeded": "Die maximale Anzahl an Sammlungen wurde erreicht",
     "typeError": "Es ist ein Fehler beim Verarbeiten Ihrer Anfrage aufgetreten. Offenbar konnte ein Objekt nicht in die erwartete Klasse oder das erwartete Modell transformiert werden. Überprüfen Sie bitte Ihre Eingabe und versuchen Sie es erneut",
+    "client_network_error": "Keine Internetverbindung. Bitte überprüfen Sie Ihr Netzwerk und versuchen Sie es erneut",
+    "client_timeout": "Zeitüberschreitung bei der Anfrage. Bitte versuchen Sie es erneut",
     "general_unknown": "Ein unbekannter Fehler ist aufgetreten. Bitte überprüfen Sie die Protokolle für weitere Informationen",
     "general_mock": "Von der Mock-Steuerung für Tests ausgegebene allgemeine Fehler",
     "general_access_forbidden": "Der Zugriff auf diese API ist verboten",

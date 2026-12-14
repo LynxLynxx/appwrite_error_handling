@@ -32,6 +32,14 @@ class AppwriteErrorLocalizationsHi extends AppwriteErrorLocalizations {
       'क्षमा करें, आपके अनुरोध को प्रोसेस करने में त्रुटि हुई। ऐसा लगता है कि किसी ऑब्जेक्ट को अपेक्षित क्लास या मॉडल में बदला नहीं जा सका। कृपया अपना इनपुट जांचें और फिर से प्रयास करें';
 
   @override
+  String get client_network_error =>
+      'इंटरनेट कनेक्शन नहीं है। कृपया अपना नेटवर्क जांचें और फिर से प्रयास करें';
+
+  @override
+  String get client_timeout =>
+      'अनुरोध का समय समाप्त हो गया। कृपया फिर से प्रयास करें';
+
+  @override
   String get general_unknown =>
       'एक अज्ञात त्रुटि हुई है। अधिक जानकारी के लिए कृपया लॉग जांचें';
 

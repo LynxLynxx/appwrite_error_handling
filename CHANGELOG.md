@@ -9,6 +9,7 @@
 * Added `tool/sync_errors.dart`, which compares or updates the English messages against the Appwrite server error list, and a weekly workflow that opens an issue when the list changes
 * Fixed: `rule_claim_required` lost the `<domain>` part of the TXT record name `_appwrite.<domain>` in all 16 languages
 * `AppwriteFailure` keeps the original error and stack trace: new optional `cause` and `stackTrace` (not part of equality), filled in by every handler and by `resolveFailure`, which accepts an optional `StackTrace`; an `AppwriteFailure` thrown by the request itself is passed on unchanged, so its `cause` / `stackTrace` stay as constructed. Classes that `implements AppwriteFailure` (hand-written fakes) must add the two new getters; subclasses (`extends`) and mocks are unaffected
+* Network errors and timeouts get their own localized messages (`client_network_error`, `client_timeout`, all 16 languages) instead of "An unknown error has occurred": `SocketException`, `HandshakeException`, `http.ClientException` and `TimeoutException`, whether thrown directly or wrapped by the Appwrite SDK. New `AppwriteFailure.isNetworkError` is true for both
 
 ## 0.1.0
 * Added `handleResult`, returning a sealed `AppwriteResult` (`AppwriteSuccess` / `AppwriteError`) for projects that do not use dartz

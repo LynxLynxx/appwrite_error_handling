@@ -114,12 +114,21 @@ try {
 }
 ```
 
+### Network errors and timeouts
+
+A request that never reaches the server (no connection, failed TLS handshake, timeout) gets its own message instead of the generic one: "No internet connection. Please check your network and try again" or "The request timed out. Please try again", in all 16 languages. This covers `SocketException`, `HandshakeException`, `http.ClientException` and `TimeoutException`, thrown directly or wrapped by the Appwrite SDK.
+
+`failure.isNetworkError` is true for both, so you can offer a retry:
+
+```dart
+if (failure.isNetworkError) showRetryButton();
+```
+
 ## Roadmap
 
 Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_handling/issues):
 
 - [#2](https://github.com/LynxLynxx/appwrite_error_handling/issues/2) Separate user-facing errors from developer errors
-- [#3](https://github.com/LynxLynxx/appwrite_error_handling/issues/3) Localized network and timeout errors
 - [#4](https://github.com/LynxLynxx/appwrite_error_handling/issues/4) Keep the original error and stack trace
 - [#7](https://github.com/LynxLynxx/appwrite_error_handling/issues/7) Typed `AppwriteErrorType` enum
 - [#8](https://github.com/LynxLynxx/appwrite_error_handling/issues/8) Custom message overrides

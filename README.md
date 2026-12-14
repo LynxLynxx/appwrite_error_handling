@@ -4,14 +4,14 @@
 [![pub points](https://img.shields.io/pub/points/appwrite_error_handling)](https://pub.dev/packages/appwrite_error_handling/score)
 [![license](https://img.shields.io/github/license/LynxLynxx/appwrite_error_handling)](LICENSE)
 
-Turns errors from the [Appwrite](https://appwrite.io/) SDK into localized, user-presentable messages. Wrap a request once and get the result in the style your project uses: dartz `Either`, a sealed `AppwriteResult`, or a plain `try` / `catch`.
+Turns errors from the [Appwrite](https://appwrite.io/) SDK into localized, user-presentable messages. Wrap a request once and get the result in the style your project uses: a sealed `AppwriteResult`, the `Either` of any package, or a plain `try` / `catch`.
 
 ## Features
 
 - **359 Appwrite error types** translated (Appwrite server error list as of December 2026, plus types only older servers send).
 - **16 languages:** ar, bn, de, en, es, fr, hi, it, ja, ko, pl, pt, ru, tr, uk, zh.
 - **No setup required:** messages use the device language, falling back to English.
-- **Three styles:** `handleResponse` (`Either`), `handleResult` (`AppwriteResult`), `handleOrThrow` (exceptions).
+- **Your style:** `handleResult` (`AppwriteResult`, convertible to any `Either` with `fold`) or `handleOrThrow` (exceptions).
 - Works with every `appwrite` SDK from 13 to 29.
 
 ## Installation
@@ -54,23 +54,16 @@ Every style gives you an `AppwriteFailure` with:
 - `exception`: the original `AppwriteException`,
 - `exceptionType` / `exceptionCode`: shortcuts to its type and HTTP code.
 
-### Either (dartz)
+Pick the style your project already uses; they all resolve errors the same way:
 
-```dart
-Future<Either<AppwriteFailure, User>> getUser() =>
-    handleResponse(() => account.get());
+| Your project uses | Call | You get |
+| --- | --- | --- |
+| Pattern matching, no extra package | `handleResult` | sealed `AppwriteResult<T>` |
+| dartz, fpdart, either_dart, your own `Result` | `handleResult(...).fold(...)` | whatever type you build |
+| Exceptions | `handleOrThrow` | the value, or a thrown `AppwriteFailure` |
+| Your own `try` / `catch` | `resolveFailure(e)` | `AppwriteFailure` |
 
-final result = await getUser();
-result.fold(
-  (failure) => showError(failure.translation),
-  (user) => showUser(user),
-);
-
-// For requests without a useful return value: Option<AppwriteFailure>
-final failure = await handleVoidResponse(() => account.deleteSession(sessionId: 'current'));
-```
-
-### Result (no dartz in your code)
+### Result
 
 ```dart
 switch (await handleResult(() => account.get())) {
@@ -81,7 +74,18 @@ switch (await handleResult(() => account.get())) {
 }
 ```
 
-`AppwriteResult` also has `valueOrNull`, `failureOrNull` and `isSuccess`.
+`AppwriteResult` also has `valueOrNull`, `failureOrNull`, `isSuccess` and `fold`.
+
+### Either (dartz, fpdart, either_dart, your own)
+
+`fold` takes the failure first, like `Either.fold`, so converting is one line:
+
+```dart
+Future<Either<AppwriteFailure, User>> getUser() async =>
+    (await handleResult(() => account.get())).fold(Left.new, Right.new);
+```
+
+> **Deprecated:** `handleResponse`, `handleVoidResponse` and the `asRight` / `asLeft` / `asOption` extensions return dartz types and will be removed together with the dartz dependency in 1.0.0 ([#12](https://github.com/LynxLynxx/appwrite_error_handling/issues/12)). Replace `handleResponse(request)` with the `fold` line above, and `handleVoidResponse(request)` with `(await handleResult(request)).failureOrNull`.
 
 ### try / catch
 

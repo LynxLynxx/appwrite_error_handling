@@ -56,26 +56,24 @@ Future<AppwriteResult<T>> handleResult<T>(
 
 /// Runs [request] and returns a dartz `Either`: `Right` with the value, or
 /// `Left` with a localized [AppwriteFailure]. Never throws.
+///
+/// Replacement that works with any `Either` package:
+/// `(await handleResult(request)).fold(Left.new, Right.new)`.
+@Deprecated('Use (await handleResult(request)).fold(Left.new, Right.new). '
+    'The dartz dependency will be removed in 1.0.0.')
 Future<Either<AppwriteFailure, ResponseType>> handleResponse<ResponseType>(
-    ValueGetter<Future<ResponseType>> request) async {
-  try {
-    return Right(await request());
-  } catch (e) {
-    return Left(resolveFailure(e));
-  }
-}
+        ValueGetter<Future<ResponseType>> request) async =>
+    (await handleResult(request)).fold(Left.new, Right.new);
 
 /// Runs a [request] whose value is ignored and returns a dartz `Option`:
 /// `None` on success, or `Some` with a localized [AppwriteFailure].
+///
+/// Replacement without dartz: `(await handleResult(request)).failureOrNull`.
+@Deprecated('Use (await handleResult(request)).failureOrNull. '
+    'The dartz dependency will be removed in 1.0.0.')
 Future<Option<AppwriteFailure>> handleVoidResponse<ResponseType>(
-    ValueGetter<Future<ResponseType>> request) async {
-  try {
-    await request();
-    return const None();
-  } catch (e) {
-    return Some(resolveFailure(e));
-  }
-}
+        ValueGetter<Future<ResponseType>> request) async =>
+    (await handleResult(request)).fold(Some.new, (_) => const None());
 
 @visibleForTesting
 AppwriteFailure resolveAppwriteFailure(AppwriteException e) {

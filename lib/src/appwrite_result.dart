@@ -24,6 +24,22 @@ sealed class AppwriteResult<T> {
       };
 
   bool get isSuccess => this is AppwriteSuccess<T>;
+
+  /// Maps both outcomes to one value. Failure comes first, like `Either.fold`,
+  /// so this converts to the `Either` of any package (dartz, fpdart, ...):
+  ///
+  /// ```dart
+  /// Future<Either<AppwriteFailure, User>> getUser() async =>
+  ///     (await handleResult(() => account.get())).fold(Left.new, Right.new);
+  /// ```
+  R fold<R>(
+    R Function(AppwriteFailure failure) onFailure,
+    R Function(T value) onSuccess,
+  ) =>
+      switch (this) {
+        AppwriteSuccess(:final value) => onSuccess(value),
+        AppwriteError(:final failure) => onFailure(failure),
+      };
 }
 
 final class AppwriteSuccess<T> extends AppwriteResult<T> {

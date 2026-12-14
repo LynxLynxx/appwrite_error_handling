@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsRu extends AppwriteErrorLocalizations {
       'Время ожидания запроса истекло. Пожалуйста, повторите попытку';
 
   @override
+  String get client_generic_error =>
+      'Что-то пошло не так. Пожалуйста, повторите попытку';
+
+  @override
   String get general_unknown =>
       'Произошла неизвестная ошибка. Пожалуйста, проверьте логи для получения дополнительной информации';
 

@@ -19,7 +19,7 @@ const _resolver = 'lib/src/error_translations.dart';
 const _enum = 'lib/src/appwrite_error_type.dart';
 
 /// ARB keys that are messages, not error types: no enum value.
-const _notTypes = {'unknown_error', 'typeError'};
+const _notTypes = {'unknown_error', 'typeError', 'client_generic_error'};
 
 /// Names an enum value cannot take: members of the enum itself, of every
 /// enum and of Object, and Dart's reserved words.

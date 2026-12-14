@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsTr extends AppwriteErrorLocalizations {
       'İstek zaman aşımına uğradı. Lütfen tekrar deneyin';
 
   @override
+  String get client_generic_error =>
+      'Bir şeyler ters gitti. Lütfen tekrar deneyin';
+
+  @override
   String get general_unknown =>
       'Bilinmeyen bir hata oluştu. Daha fazla bilgi için lütfen günlükleri kontrol edin';
 

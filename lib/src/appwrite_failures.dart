@@ -1,11 +1,14 @@
 // The barrel pulls in dart:io (via package_info_plus), which breaks WASM.
 // ignore: implementation_imports
 import 'package:appwrite/src/exception.dart';
+import 'package:appwrite_error_handling/src/appwrite_error_handling.dart';
 import 'package:appwrite_error_handling/src/appwrite_error_type.dart';
 import 'package:appwrite_error_handling/src/client_error.dart';
+import 'package:appwrite_error_handling/src/user_facing_types.dart';
 import 'package:equatable/equatable.dart';
 
-/// An Appwrite error with a localized, user-presentable [translation].
+/// An Appwrite error with two localized messages: [userMessage] to show in
+/// the UI, and [translation] with all the detail.
 ///
 /// Implements [Exception], so it can be thrown and caught as well as
 /// returned inside `Either` / `AppwriteResult`.
@@ -20,7 +23,8 @@ class AppwriteFailure extends Equatable implements Exception {
     this.stackTrace,
   });
 
-  /// Localized error message.
+  /// Localized error message, with all the detail Appwrite gives. Written
+  /// for developers as much as for users: show [userMessage] in the UI.
   final String translation;
 
   /// The original exception.
@@ -75,6 +79,21 @@ class AppwriteFailure extends Equatable implements Exception {
   /// from a lost connection and is true as well.
   /// Does not depend on the language of [translation].
   bool get isNetworkError => clientErrorType(exception, cause) != null;
+
+  /// Whether [translation] is something an end user can understand and act
+  /// on (wrong password, rate limit, no connection, ...): whether [type] is
+  /// in [userFacingTypes]. Never true for [AppwriteErrorType.unknown].
+  // The only place that decides it; [userMessage] and the default log follow.
+  bool get isUserFacing => userFacingTypes.contains(type);
+
+  /// The message to show in the UI: [translation] when [isUserFacing],
+  /// otherwise a generic "Something went wrong. Please try again" in
+  /// the current error language (the language at the time of the call, so
+  /// it follows a locale change; [translation] keeps the language the
+  /// failure was created in).
+  String get userMessage => isUserFacing
+      ? translation
+      : AppwriteErrorHandling.instance.appLocalizations.client_generic_error;
 
   @override
   List<Object?> get props => [translation, exception];

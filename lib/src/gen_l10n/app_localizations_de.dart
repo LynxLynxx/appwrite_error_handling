@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsDe extends AppwriteErrorLocalizations {
       'Zeitüberschreitung bei der Anfrage. Bitte versuchen Sie es erneut';
 
   @override
+  String get client_generic_error =>
+      'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut';
+
+  @override
   String get general_unknown =>
       'Ein unbekannter Fehler ist aufgetreten. Bitte überprüfen Sie die Protokolle für weitere Informationen';
 

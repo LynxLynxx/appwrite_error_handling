@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsPt extends AppwriteErrorLocalizations {
       'A solicitação expirou. Por favor, tente novamente';
 
   @override
+  String get client_generic_error =>
+      'Algo deu errado. Por favor, tente novamente';
+
+  @override
   String get general_unknown =>
       'Ocorreu um erro desconhecido. Por favor, verifique os logs para mais informações';
 

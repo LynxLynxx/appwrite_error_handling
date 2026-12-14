@@ -40,6 +40,9 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Przekroczono limit czasu żądania. Spróbuj ponownie';
 
   @override
+  String get client_generic_error => 'Coś poszło nie tak. Spróbuj ponownie';
+
+  @override
   String get general_unknown =>
       'Wystąpił nieznany błąd. Sprawdź dzienniki, aby uzyskać więcej informacji';
 

@@ -8,6 +8,7 @@
     "typeError": "对不起，处理您的请求时出错。似乎无法将对象转换为预期的类或模型。请检查您的输入并重试",
     "client_network_error": "无网络连接。请检查您的网络并重试",
     "client_timeout": "请求超时。请重试",
+    "client_generic_error": "出了点问题。请重试",
     "general_unknown": "发生未知错误。请检查日志以获取更多信息",
     "general_mock": "模拟控制器抛出的通用错误，用于测试",
     "general_access_forbidden": "禁止访问此 API",

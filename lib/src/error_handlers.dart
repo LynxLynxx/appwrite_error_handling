@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 // The barrel pulls in dart:io (via package_info_plus), which breaks WASM.
 // ignore: implementation_imports
 import 'package:appwrite/src/exception.dart';
@@ -8,6 +6,7 @@ import 'package:appwrite_error_handling/src/appwrite_failures.dart';
 import 'package:appwrite_error_handling/src/appwrite_result.dart';
 import 'package:appwrite_error_handling/src/client_error.dart';
 import 'package:appwrite_error_handling/src/error_translations.dart';
+import 'package:appwrite_error_handling/src/report_failure.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 
@@ -18,18 +17,25 @@ import 'package:flutter/foundation.dart';
 /// try {
 ///   await account.get();
 /// } catch (e, stackTrace) {
-///   showError(resolveFailure(e, stackTrace).translation);
+///   showError(resolveFailure(e, stackTrace).userMessage);
 /// }
 /// ```
 ///
 /// The failure keeps [error] as its `cause` and the optional [stackTrace].
 /// An [error] that already is an [AppwriteFailure] is returned unchanged.
-AppwriteFailure resolveFailure(Object error, [StackTrace? stackTrace]) =>
-    switch (error) {
-      AppwriteFailure() => error,
-      AppwriteException() => resolveAppwriteFailure(error, stackTrace),
-      _ => resolveCommonFailure(error, stackTrace),
-    };
+///
+/// A failure created here is reported once to
+/// `AppwriteErrorHandling.instance.onFailure`. One returned unchanged is
+/// not reported: a failure created by a handler was already reported, and
+/// one your own code built never is.
+AppwriteFailure resolveFailure(Object error, [StackTrace? stackTrace]) {
+  if (error is AppwriteFailure) return error;
+  final failure = error is AppwriteException
+      ? resolveAppwriteFailure(error, stackTrace)
+      : resolveCommonFailure(error, stackTrace);
+  reportFailure(failure);
+  return failure;
+}
 
 /// Runs [request] and returns its value; on any error throws an
 /// [AppwriteFailure] with a localized message. No `Either` involved.
@@ -38,7 +44,7 @@ AppwriteFailure resolveFailure(Object error, [StackTrace? stackTrace]) =>
 /// try {
 ///   final user = await handleOrThrow(() => account.get());
 /// } on AppwriteFailure catch (failure) {
-///   showError(failure.translation);
+///   showError(failure.userMessage);
 /// }
 /// ```
 Future<T> handleOrThrow<T>(ValueGetter<Future<T>> request) async {
@@ -100,14 +106,6 @@ AppwriteFailure resolveAppwriteFailure(
     translations,
     clientErrorType(e) ?? type.toLowerCase(),
   );
-  // Client-side errors (network, invalid endpoint) have no type; only log
-  // server types this package does not know yet.
-  if (translation == null && type.isNotEmpty) {
-    log(
-      'Unknown AppwriteException type: $type with message: ${e.message} '
-      'and code: ${e.code}. Please report this as issue on github.',
-    );
-  }
   return AppwriteFailure(
     translation ?? translations.general_unknown,
     e,

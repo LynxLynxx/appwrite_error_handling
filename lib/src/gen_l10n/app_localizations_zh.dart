@@ -35,6 +35,9 @@ class AppwriteErrorLocalizationsZh extends AppwriteErrorLocalizations {
   String get client_timeout => '请求超时。请重试';
 
   @override
+  String get client_generic_error => '出了点问题。请重试';
+
+  @override
   String get general_unknown => '发生未知错误。请检查日志以获取更多信息';
 
   @override

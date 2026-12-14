@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsBn extends AppwriteErrorLocalizations {
       'অনুরোধের সময়সীমা শেষ হয়ে গেছে। দয়া করে আবার চেষ্টা করুন';
 
   @override
+  String get client_generic_error =>
+      'কিছু একটা সমস্যা হয়েছে। দয়া করে আবার চেষ্টা করুন';
+
+  @override
   String get general_unknown =>
       'একটি অজানা ত্রুটি ঘটেছে। অনুগ্রহ করে আরও তথ্যের জন্য লগগুলি পরীক্ষা করুন';
 

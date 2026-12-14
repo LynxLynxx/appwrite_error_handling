@@ -5,7 +5,7 @@ import 'package:appwrite_error_handling/src/appwrite_failures.dart';
 /// ```dart
 /// switch (await handleResult(() => account.get())) {
 ///   case AppwriteSuccess(:final value): show(value);
-///   case AppwriteError(:final failure): showError(failure.translation);
+///   case AppwriteError(:final failure): showError(failure.userMessage);
 /// }
 /// ```
 sealed class AppwriteResult<T> {

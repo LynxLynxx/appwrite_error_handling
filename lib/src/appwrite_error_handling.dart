@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:appwrite_error_handling/src/appwrite_failures.dart';
 import 'package:appwrite_error_handling/src/gen_l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
 
@@ -24,6 +25,32 @@ class AppwriteErrorHandling {
   /// Keeps the error language in sync with the app's locale.
   static const LocalizationsDelegate<AppwriteErrorLocalizations> delegate =
       _FollowAppLocaleDelegate();
+
+  /// Called once for every failure created by a handler (`handleResult`,
+  /// `handleOrThrow`, `handleResponse`, `handleVoidResponse`) or by
+  /// `resolveFailure`, user-facing or not: the place to forward errors to
+  /// Crashlytics, Sentry or your own logging.
+  ///
+  /// ```dart
+  /// AppwriteErrorHandling.instance.onFailure = (failure) {
+  ///   if (failure.isUserFacing) return; // expected errors
+  ///   Sentry.captureException(
+  ///     failure.cause ?? failure.exception,
+  ///     stackTrace: failure.stackTrace,
+  ///   );
+  /// };
+  /// ```
+  ///
+  /// - An [AppwriteFailure] that reaches a handler unchanged is not
+  ///   reported: one created by a handler was already reported, and one
+  ///   your own code built never is.
+  /// - An error thrown by the callback, or by the future an `async`
+  ///   callback returns, is logged and never changes the handler's result.
+  /// - While this is null, a failure is written to the `dart:developer` log
+  ///   (name `appwrite_error_handling`) unless it is user-facing
+  ///   ([AppwriteFailure.isUserFacing]), so expected errors such as a wrong
+  ///   password stay quiet. Setting a callback replaces that log.
+  void Function(AppwriteFailure failure)? onFailure;
 
   AppwriteErrorLocalizations? _appLocalizations;
 

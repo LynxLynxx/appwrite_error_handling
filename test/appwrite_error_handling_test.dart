@@ -8,6 +8,7 @@ import 'dart:ui';
 
 import 'package:appwrite/appwrite.dart' show AppwriteException;
 import 'package:appwrite_error_handling/appwrite_error_handling.dart';
+import 'package:appwrite_error_handling/src/report_failure.dart';
 import 'package:dartz/dartz.dart' show Either, Left, Right;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -147,8 +148,12 @@ void main() {
     test('every error type in the template ARB is translated', () {
       for (final MapEntry(:key, :value) in en.entries) {
         // Not Appwrite types.
-        if (const {'typeError', 'client_network_error', 'client_timeout'}
-            .contains(key)) {
+        if (const {
+          'typeError',
+          'client_network_error',
+          'client_timeout',
+          'client_generic_error',
+        }.contains(key)) {
           continue;
         }
         final failure =
@@ -181,7 +186,7 @@ void main() {
 
   group('type', () {
     // ARB keys that are messages, not error types.
-    const notTypes = {'unknown_error', 'typeError'};
+    const notTypes = {'unknown_error', 'typeError', 'client_generic_error'};
     AppwriteErrorType typeOf(String? type) =>
         AppwriteFailure('t', AppwriteException('x', 400, type)).type;
 
@@ -190,7 +195,7 @@ void main() {
 
     test('every Appwrite type in the template ARB has a value', () {
       final types = en.keys.toSet().difference(notTypes);
-      expect(types, hasLength(en.length - 2));
+      expect(types, hasLength(en.length - notTypes.length));
       for (final key in types.difference(clientKinds)) {
         final type = typeOf(key);
         expect(type, isNot(AppwriteErrorType.unknown), reason: key);
@@ -576,6 +581,260 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('user-facing', () {
+    AppwriteFailure server(String type) =>
+        resolveFailure(AppwriteException('server message', 400, type));
+
+    test('the set has the client kinds and never unknown', () {
+      expect(userFacingTypes, isNot(contains(AppwriteErrorType.unknown)));
+      expect(
+        userFacingTypes,
+        containsAll([
+          AppwriteErrorType.clientNetworkError,
+          AppwriteErrorType.clientTimeout,
+          AppwriteErrorType.userInvalidCredentials,
+          AppwriteErrorType.generalRateLimitExceeded,
+        ]),
+      );
+      // Generic and server-side types stay developer-only.
+      for (final type in [
+        AppwriteErrorType.generalUnknown,
+        AppwriteErrorType.generalServerError,
+        AppwriteErrorType.generalArgumentInvalid,
+        AppwriteErrorType.projectUnknown,
+      ]) {
+        expect(userFacingTypes, isNot(contains(type)), reason: '$type');
+      }
+    });
+
+    test('no user-facing message talks to a developer', () {
+      final developerWords = RegExp(
+        'console|_APP_|header|API key|endpoint documentation|administrator|'
+        'environment variable|ID.unique',
+        caseSensitive: false,
+      );
+      for (final type in userFacingTypes) {
+        expect(en[type.value], isNot(matches(developerWords)), reason: '$type');
+        expect(en[type.value], isNotNull, reason: '$type');
+      }
+    });
+
+    test('isUserFacing follows the set for every type', () {
+      for (final type in AppwriteErrorType.values) {
+        if (type.value.startsWith('client_') || type.value.isEmpty) continue;
+        expect(
+          server(type.value).isUserFacing,
+          userFacingTypes.contains(type),
+          reason: '$type',
+        );
+      }
+      expect(resolveFailure(TimeoutException(null)).isUserFacing, isTrue);
+      expect(
+        resolveFailure(const SocketException('Failed host lookup'))
+            .isUserFacing,
+        isTrue,
+      );
+      // Unknown: an unrecognised type, no type, a non-Appwrite error.
+      expect(server('nope').isUserFacing, isFalse);
+      expect(resolveFailure(AppwriteException('x')).isUserFacing, isFalse);
+      expect(resolveFailure(StateError('x')).isUserFacing, isFalse);
+      // A server cannot claim a client kind.
+      expect(server('client_timeout').isUserFacing, isFalse);
+    });
+
+    test('userMessage is the translation only when user-facing', () {
+      final wrongPassword = server('user_invalid_credentials');
+      expect(wrongPassword.userMessage, en['user_invalid_credentials']);
+      expect(wrongPassword.userMessage, wrongPassword.translation);
+
+      for (final failure in [
+        server('project_unknown'),
+        server('nope'),
+        resolveFailure(StateError('x')),
+        resolveFailure(TypeError()),
+      ]) {
+        expect(failure.userMessage, en['client_generic_error']);
+        expect(failure.translation, isNot(en['client_generic_error']));
+      }
+      // translation is unchanged.
+      expect(server('project_unknown').translation, en['project_unknown']);
+    });
+
+    test('userMessage follows a locale change', () {
+      final failure = server('project_unknown');
+      for (final locale in AppwriteErrorHandling.supportedLocales) {
+        handling.locale = locale;
+        final generic = arb(locale.languageCode)['client_generic_error'];
+        expect(generic, isNot(endsWith('.')), reason: '$locale');
+        expect(failure.userMessage, generic, reason: '$locale');
+        expect(
+          server('user_blocked').userMessage,
+          arb(locale.languageCode)['user_blocked'],
+          reason: '$locale',
+        );
+      }
+      // The translation keeps the language the failure was created in.
+      expect(failure.translation, en['project_unknown']);
+    });
+  });
+
+  group('onFailure', () {
+    final reported = <AppwriteFailure>[];
+    final logged = <(String, Object?, StackTrace?)>[];
+    final defaultLog = logFailure;
+
+    setUp(() {
+      reported.clear();
+      logged.clear();
+      handling.onFailure = reported.add;
+      logFailure = (message, {error, stackTrace}) =>
+          logged.add((message, error, stackTrace));
+    });
+    tearDown(() {
+      handling.onFailure = null;
+      logFailure = defaultLog;
+    });
+
+    Future<int> wrongPassword() async =>
+        throw AppwriteException('x', 401, 'user_invalid_credentials');
+    Future<int> noProject() async =>
+        throw AppwriteException('x', 400, 'project_unknown');
+
+    test('fires once per failure from every handler', () async {
+      final result = (await handleResult(noProject)).failureOrNull;
+      expect(reported.single, same(result));
+
+      reported.clear();
+      await expectLater(
+        handleOrThrow(noProject),
+        throwsA(isA<AppwriteFailure>()),
+      );
+      expect(reported, hasLength(1));
+
+      reported.clear();
+      final left = (await handleResponse(noProject)).asLeft();
+      expect(reported.single, same(left));
+
+      reported.clear();
+      final some = (await handleVoidResponse(noProject)).asOption();
+      expect(reported.single, same(some));
+
+      reported.clear();
+      final trace = StackTrace.current;
+      final resolved = resolveFailure(StateError('x'), trace);
+      expect(reported.single, same(resolved));
+      expect(reported.single.stackTrace, same(trace));
+      expect(logged, isEmpty);
+    });
+
+    test('fires for user-facing and developer failures alike', () async {
+      await handleResult(wrongPassword);
+      await handleResult(noProject);
+      await handleResult<int>(() => throw TimeoutException(null));
+      expect(reported.map((f) => f.isUserFacing), [true, false, true]);
+    });
+
+    test('does not fire on success', () async {
+      await handleResult(() async => 1);
+      expect(await handleOrThrow(() async => 1), 1);
+      expect(reported, isEmpty);
+    });
+
+    test('a failure passing through is not reported again', () async {
+      // Nested handlers.
+      final nested = await handleResult(
+        () => handleOrThrow(() => handleOrThrow(noProject)),
+      );
+      expect(reported.single, same(nested.failureOrNull));
+      expect(resolveFailure(nested.failureOrNull!), same(reported.single));
+      expect(reported, hasLength(1));
+
+      // A failure the request built itself was never created here.
+      reported.clear();
+      final own = AppwriteFailure('t', AppwriteException('x'));
+      expect((await handleResult<int>(() => throw own)).failureOrNull, own);
+      expect(reported, isEmpty);
+    });
+
+    test('a throwing callback does not change the result', () async {
+      handling.onFailure = (_) => throw StateError('reporter is broken');
+      final result = await handleResult(noProject);
+      expect(result.failureOrNull?.type, AppwriteErrorType.projectUnknown);
+      await expectLater(
+        handleOrThrow(noProject),
+        throwsA(
+          isA<AppwriteFailure>()
+              .having((f) => f.exceptionType, 'type', 'project_unknown'),
+        ),
+      );
+      expect((await handleResponse(noProject)).isLeft(), isTrue);
+      expect((await handleVoidResponse(noProject)).isSome(), isTrue);
+      expect(
+        resolveFailure(StateError('x')).translation,
+        en['general_unknown'],
+      );
+      // Each one was caught and logged.
+      expect(logged, hasLength(5));
+      expect(logged.map((l) => l.$2), everyElement(isA<StateError>()));
+    });
+
+    test('an async callback that fails is contained too', () async {
+      handling.onFailure = (_) async => throw StateError('reporter is broken');
+      final result = await handleResult(noProject);
+      expect(result.failureOrNull?.type, AppwriteErrorType.projectUnknown);
+      await pumpEventQueue();
+      expect(logged.single.$2, isA<StateError>());
+    });
+
+    test('default: quiet for user-facing, one log entry for the rest',
+        () async {
+      handling.onFailure = null;
+      await handleResult(wrongPassword);
+      await handleResult<int>(() => throw TimeoutException(null));
+      resolveFailure(
+        AppwriteException('x', 429, 'general_rate_limit_exceeded'),
+      );
+      expect(logged, isEmpty);
+
+      final failure = (await handleResult(throwSiteMarker)).failureOrNull!;
+      final (message, error, stackTrace) = logged.single;
+      expect(message, en['user_not_found']);
+      expect(error, same(failure.cause));
+      expect(stackTrace, same(failure.stackTrace));
+      expect('$stackTrace', contains('throwSiteMarker'));
+
+      logged.clear();
+      final cause = StateError('x');
+      resolveFailure(cause);
+      expect(logged.single.$1, en['general_unknown']);
+      expect(logged.single.$2, same(cause));
+    });
+
+    test('default: an unknown server type is logged once, with a hint',
+        () async {
+      handling.onFailure = null;
+      await handleResult<int>(
+        () => throw AppwriteException('new on the server', 400, 'brand_new'),
+      );
+      expect(
+        logged.single.$1,
+        allOf(
+          contains('Unknown AppwriteException type: brand_new'),
+          contains('new on the server'),
+          contains('400'),
+        ),
+      );
+    });
+
+    test('default: the real logger does not throw', () async {
+      handling.onFailure = null;
+      logFailure = defaultLog;
+      expect((await handleResult(noProject)).isSuccess, isFalse);
+      handling.onFailure = (_) => throw StateError('reporter is broken');
+      expect((await handleResult(noProject)).isSuccess, isFalse);
     });
   });
 }

@@ -35,6 +35,9 @@ class AppwriteErrorLocalizationsZh extends AppwriteErrorLocalizations {
   String get client_timeout => '请求超时。请重试';
 
   @override
+  String get client_secure_connection_error => '无法建立安全连接。请稍后重试';
+
+  @override
   String get client_generic_error => '出了点问题。请重试';
 
   @override

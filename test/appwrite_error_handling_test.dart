@@ -152,6 +152,7 @@ void main() {
           'typeError',
           'client_network_error',
           'client_timeout',
+          'client_secure_connection_error',
           'client_generic_error',
         }.contains(key)) {
           continue;
@@ -191,7 +192,11 @@ void main() {
         AppwriteFailure('t', AppwriteException('x', 400, type)).type;
 
     // Values, but never the type of a server error.
-    const clientKinds = {'client_network_error', 'client_timeout'};
+    const clientKinds = {
+      'client_network_error',
+      'client_timeout',
+      'client_secure_connection_error',
+    };
 
     test('every Appwrite type in the template ARB has a value', () {
       final types = en.keys.toSet().difference(notTypes);
@@ -298,21 +303,33 @@ void main() {
     final timeout =
         TimeoutException('Future not completed', const Duration(seconds: 5));
 
+    // As the Dart runtime formats BoringSSL errors: "\n\t<reason>", then
+    // ": <verify result>" for a failed certificate check, then "(file:line)".
     const wrongVersion = HandshakeException(
       'Handshake error in client',
       OSError('\n\tWRONG_VERSION_NUMBER(tls_record.cc:127)'),
+    );
+    const selfSigned = HandshakeException(
+      'Handshake error in client',
+      OSError(
+        '\n\tCERTIFICATE_VERIFY_FAILED: self signed '
+        'certificate(handshake.cc:393)',
+      ),
     );
 
     void expectKind(Object error, String key) {
       final failure = resolveFailure(error);
       expect(failure.translation, en[key], reason: '$error');
-      final isNetwork = key != 'general_unknown';
+      final isNetwork =
+          key == 'client_network_error' || key == 'client_timeout';
       expect(failure.isNetworkError, isNetwork, reason: '$error');
       expect(
         failure.type,
         switch (key) {
           'client_network_error' => AppwriteErrorType.clientNetworkError,
           'client_timeout' => AppwriteErrorType.clientTimeout,
+          'client_secure_connection_error' =>
+            AppwriteErrorType.clientSecureConnectionError,
           _ => AppwriteErrorType.unknown,
         },
         reason: '$error',
@@ -363,10 +380,27 @@ void main() {
         arb('pl')['client_network_error'],
       );
       expect(resolveFailure(timeout).translation, arb('pl')['client_timeout']);
+      for (final lang in ['pl', 'ja']) {
+        handling.locale = Locale(lang);
+        for (final error in <Object>[
+          wrongVersion,
+          selfSigned,
+          AppwriteException('$wrongVersion'),
+          AppwriteException('$selfSigned'),
+        ]) {
+          expect(
+            resolveFailure(error).translation,
+            arb(lang)['client_secure_connection_error'],
+            reason: '$lang $error',
+          );
+        }
+      }
     });
 
-    test('isNetworkError is true exactly when type is a client kind', () {
-      const clientKinds = {
+    test(
+        'isNetworkError is true exactly for clientNetworkError / '
+        'clientTimeout', () {
+      const networkKinds = {
         AppwriteErrorType.clientNetworkError,
         AppwriteErrorType.clientTimeout,
       };
@@ -381,8 +415,11 @@ void main() {
         AppwriteException('ClientException: Failed to fetch, uri=$uri'),
       ];
       final notNetwork = <Object>[
+        // TLS and certificate failures: clientSecureConnectionError.
         wrongVersion,
+        selfSigned,
         AppwriteException('$wrongVersion'),
+        AppwriteException('$selfSigned'),
         AppwriteException('ClientException: Redirect loop detected, uri=$uri'),
         AppwriteException('ClientException: Redirect limit exceeded, uri=$uri'),
         AppwriteException(
@@ -398,6 +435,7 @@ void main() {
         AppwriteException('x', 400, 'client_network_error'),
         AppwriteException('x', 400, 'client_timeout'),
         AppwriteException('x', 400, 'CLIENT_TIMEOUT'),
+        AppwriteException('x', 400, 'client_secure_connection_error'),
         AppwriteException('$lookup', null, 'client_network_error'),
         AppwriteException('$timeout', null, 'Client_Timeout'),
       ];
@@ -405,7 +443,7 @@ void main() {
         final failure = resolveFailure(error);
         final expected = network.contains(error);
         expect(failure.isNetworkError, expected, reason: '$error');
-        expect(clientKinds.contains(failure.type), expected, reason: '$error');
+        expect(networkKinds.contains(failure.type), expected, reason: '$error');
       }
       // A failure built by hand, with only a cause, follows the same rule.
       final byCause = AppwriteFailure(
@@ -435,14 +473,6 @@ void main() {
         AppwriteException('Invalid endpoint URL: connection'),
         AppwriteException(),
         StateError('Connection refused'),
-        // TLS and certificate failures; http passes them on bare.
-        wrongVersion,
-        AppwriteException('$wrongVersion'),
-        AppwriteException(
-          'HandshakeException: Handshake error in client (OS Error: '
-          'CERTIFICATE_VERIFY_FAILED: self signed '
-          'certificate(handshake.cc:393))',
-        ),
         // Server and app bugs that http reports as a ClientException.
         AppwriteException('ClientException: Redirect loop detected, uri=$uri'),
         AppwriteException('ClientException: Redirect limit exceeded, uri=$uri'),
@@ -453,12 +483,69 @@ void main() {
       ]) {
         expectKind(error, 'general_unknown');
       }
+    });
+
+    test('TLS and certificate failures are not network errors', () {
+      const key = 'client_secure_connection_error';
+      // Raw, and as the SDK wraps them: http passes a HandshakeException on
+      // bare, never inside a ClientException.
+      for (final error in <Object>[
+        wrongVersion,
+        selfSigned,
+        AppwriteException('$wrongVersion'),
+        AppwriteException('$selfSigned'),
+        const HandshakeException('Connection terminated during handshake'),
+        const HandshakeException(),
+        // Never a timeout, even when the text says "timed out".
+        const HandshakeException(
+          'Handshake error in client',
+          OSError('Connection timed out'),
+        ),
+        AppwriteException(
+          'HandshakeException: Handshake error in client '
+          '(OS Error: Connection timed out)',
+        ),
+      ]) {
+        expectKind(error, key);
+      }
       expect(resolveFailure(wrongVersion).cause, same(wrongVersion));
       expect(
         '$wrongVersion',
         'HandshakeException: Handshake error in client (OS Error: \n'
             '\tWRONG_VERSION_NUMBER(tls_record.cc:127))',
       );
+      expect(
+        '$selfSigned',
+        'HandshakeException: Handshake error in client (OS Error: \n'
+            '\tCERTIFICATE_VERIFY_FAILED: self signed '
+            'certificate(handshake.cc:393))',
+      );
+      for (final locale in AppwriteErrorHandling.supportedLocales) {
+        final message = arb(locale.languageCode)[key];
+        expect(message, isNot(matches(r'[.。।]$')), reason: '$locale');
+      }
+
+      // A typed server error is unaffected, whatever its message.
+      final typed = resolveFailure(
+        AppwriteException('$wrongVersion', 500, 'general_server_error'),
+      );
+      expect(typed.type, AppwriteErrorType.generalServerError);
+      expect(typed.translation, en['general_server_error']);
+
+      for (final error in <Object>[
+        // Answered by a server or proxy; not anchored; not the class name.
+        AppwriteException('$selfSigned', 502, ''),
+        AppwriteException('Upstream error: $selfSigned'),
+        AppwriteException('HandshakeExceptionHandler failed'),
+        // Not matched: a bare TlsException is not a handshake failure (a
+        // SecurityContext or connection setup error, or a TLS failure on an
+        // established connection); dart:io never throws CertificateException.
+        const TlsException('Failure trusting builtin roots'),
+        AppwriteException('${const TlsException('Set SNI host name')}'),
+        const CertificateException('bad certificate'),
+      ]) {
+        expectKind(error, 'general_unknown');
+      }
     });
   });
 
@@ -595,6 +682,7 @@ void main() {
         containsAll([
           AppwriteErrorType.clientNetworkError,
           AppwriteErrorType.clientTimeout,
+          AppwriteErrorType.clientSecureConnectionError,
           AppwriteErrorType.userInvalidCredentials,
           AppwriteErrorType.generalRateLimitExceeded,
         ]),
@@ -637,12 +725,18 @@ void main() {
             .isUserFacing,
         isTrue,
       );
+      expect(
+        resolveFailure(const HandshakeException('Handshake error in client'))
+            .isUserFacing,
+        isTrue,
+      );
       // Unknown: an unrecognised type, no type, a non-Appwrite error.
       expect(server('nope').isUserFacing, isFalse);
       expect(resolveFailure(AppwriteException('x')).isUserFacing, isFalse);
       expect(resolveFailure(StateError('x')).isUserFacing, isFalse);
       // A server cannot claim a client kind.
       expect(server('client_timeout').isUserFacing, isFalse);
+      expect(server('client_secure_connection_error').isUserFacing, isFalse);
     });
 
     test('userMessage is the translation only when user-facing', () {
@@ -734,7 +828,9 @@ void main() {
       await handleResult(wrongPassword);
       await handleResult(noProject);
       await handleResult<int>(() => throw TimeoutException(null));
-      expect(reported.map((f) => f.isUserFacing), [true, false, true]);
+      await handleResult<int>(() => throw const HandshakeException());
+      expect(reported.map((f) => f.isUserFacing), [true, false, true, true]);
+      expect(reported.last.cause, isA<HandshakeException>());
     });
 
     test('does not fire on success', () async {
@@ -794,6 +890,7 @@ void main() {
       handling.onFailure = null;
       await handleResult(wrongPassword);
       await handleResult<int>(() => throw TimeoutException(null));
+      await handleResult<int>(() => throw const HandshakeException());
       resolveFailure(
         AppwriteException('x', 429, 'general_rate_limit_exceeded'),
       );
@@ -936,6 +1033,27 @@ void main() {
           resolveFailure(StateError('x')),
         ]) {
           expect(failure.translation, 'custom unknown');
+        }
+      });
+
+      test('applies to clientSecureConnectionError', () {
+        handling.messageOverride = (type, _) =>
+            type == AppwriteErrorType.clientSecureConnectionError
+                ? 'custom tls'
+                : null;
+        for (final error in <Object>[
+          const HandshakeException('Handshake error in client'),
+          AppwriteException('HandshakeException: Handshake error in client'),
+        ]) {
+          final failure = resolveFailure(error);
+          expect(failure.translation, 'custom tls', reason: '$error');
+          expect(failure.hasCustomMessage, isTrue, reason: '$error');
+          expect(
+            failure.type,
+            AppwriteErrorType.clientSecureConnectionError,
+            reason: '$error',
+          );
+          expect(failure.isNetworkError, isFalse, reason: '$error');
         }
       });
 

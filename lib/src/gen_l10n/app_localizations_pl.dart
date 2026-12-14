@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Przekroczono limit czasu żądania. Spróbuj ponownie';
 
   @override
+  String get client_secure_connection_error =>
+      'Nie udało się nawiązać bezpiecznego połączenia. Spróbuj ponownie później';
+
+  @override
   String get client_generic_error => 'Coś poszło nie tak. Spróbuj ponownie';
 
   @override

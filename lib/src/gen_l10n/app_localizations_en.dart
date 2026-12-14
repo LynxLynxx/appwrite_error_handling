@@ -39,6 +39,10 @@ class AppwriteErrorLocalizationsEn extends AppwriteErrorLocalizations {
   String get client_timeout => 'The request timed out. Please try again';
 
   @override
+  String get client_secure_connection_error =>
+      'A secure connection could not be established. Please try again later';
+
+  @override
   String get client_generic_error => 'Something went wrong. Please try again';
 
   @override

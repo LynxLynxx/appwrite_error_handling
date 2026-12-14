@@ -39,6 +39,10 @@ class AppwriteErrorLocalizationsFr extends AppwriteErrorLocalizations {
   String get client_timeout => 'La requête a expiré. Veuillez réessayer';
 
   @override
+  String get client_secure_connection_error =>
+      'Impossible d\'établir une connexion sécurisée. Veuillez réessayer plus tard';
+
+  @override
   String get client_generic_error =>
       'Une erreur s\'est produite. Veuillez réessayer';
 

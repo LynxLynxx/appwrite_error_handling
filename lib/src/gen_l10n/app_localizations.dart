@@ -107,6 +107,12 @@ abstract class AppwriteErrorLocalizations {
   /// **'The request timed out. Please try again'**
   String get client_timeout;
 
+  /// No description provided for @client_secure_connection_error.
+  ///
+  /// In en, this message translates to:
+  /// **'A secure connection could not be established. Please try again later'**
+  String get client_secure_connection_error;
+
   /// No description provided for @client_generic_error.
   ///
   /// In en, this message translates to:

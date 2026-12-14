@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsDe extends AppwriteErrorLocalizations {
       'Zeitüberschreitung bei der Anfrage. Bitte versuchen Sie es erneut';
 
   @override
+  String get client_secure_connection_error =>
+      'Es konnte keine sichere Verbindung hergestellt werden. Bitte versuchen Sie es später erneut';
+
+  @override
   String get client_generic_error =>
       'Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut';
 

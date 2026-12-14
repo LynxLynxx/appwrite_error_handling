@@ -39,6 +39,10 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
   String get client_timeout => 'انتهت مهلة الطلب. يرجى المحاولة مرة أخرى';
 
   @override
+  String get client_secure_connection_error =>
+      'تعذر إنشاء اتصال آمن. يرجى المحاولة مرة أخرى لاحقًا';
+
+  @override
   String get client_generic_error => 'حدث خطأ ما. يرجى المحاولة مرة أخرى';
 
   @override

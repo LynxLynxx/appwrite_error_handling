@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsBn extends AppwriteErrorLocalizations {
       'অনুরোধের সময়সীমা শেষ হয়ে গেছে। দয়া করে আবার চেষ্টা করুন';
 
   @override
+  String get client_secure_connection_error =>
+      'নিরাপদ সংযোগ স্থাপন করা যায়নি। দয়া করে পরে আবার চেষ্টা করুন';
+
+  @override
   String get client_generic_error =>
       'কিছু একটা সমস্যা হয়েছে। দয়া করে আবার চেষ্টা করুন';
 

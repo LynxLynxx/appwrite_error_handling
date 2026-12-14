@@ -76,16 +76,18 @@ String _enumSource(Iterable<String> keys, Map<String, dynamic> messages) {
 // Do not edit by hand.
 
 /// The kind of an `AppwriteFailure`: every Appwrite server error type this
-/// package knows, the two client-side kinds [clientNetworkError] and
-/// [clientTimeout], and [unknown].
+/// package knows, the client-side kinds [clientNetworkError],
+/// [clientTimeout] and [clientSecureConnectionError], and [unknown].
 ///
 /// A value is named after its wire type in camelCase: `user_not_found` is
 /// [userNotFound]. [value] holds the wire type in lower case.
 ///
 /// The client-side kinds are not Appwrite types: the request failed in
-/// transport and there is no server error. `AppwriteFailure.type` is one of
-/// them exactly when `AppwriteFailure.isNetworkError` is true; a server
-/// error is never reported as one, whatever its type string.
+/// transport and there is no server error. A server error is never reported
+/// as one, whatever its type string. `AppwriteFailure.type` is
+/// [clientNetworkError] or [clientTimeout] exactly when
+/// `AppwriteFailure.isNetworkError` is true; [clientSecureConnectionError]
+/// (a TLS or certificate failure) is not a network error.
 ///
 /// Stability:
 ///
@@ -114,7 +116,8 @@ ${values.toString().trimRight().replaceFirst(RegExp(r',$'), ';')}
       _byValue[type?.toLowerCase()] ?? unknown;
 
   /// The type as Appwrite sends it, in lower case: `user_not_found`. For
-  /// the client-side kinds, `client_network_error` and `client_timeout`.
+  /// the client-side kinds, `client_network_error`, `client_timeout` and
+  /// `client_secure_connection_error`.
   final String value;
 
   static final Map<String, AppwriteErrorType> _byValue = {

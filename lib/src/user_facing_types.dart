@@ -30,7 +30,6 @@ const Set<AppwriteErrorType> userFacingTypes = {
 
   // Sign-up and profile forms: the user typed a value that is taken or not
   // accepted, and can type another one.
-  AppwriteErrorType.userAlreadyExists,
   AppwriteErrorType.userEmailAlreadyExists,
   AppwriteErrorType.userPhoneAlreadyExists,
   AppwriteErrorType.userEmailDisposable,
@@ -46,20 +45,19 @@ const Set<AppwriteErrorType> userFacingTypes = {
   AppwriteErrorType.passwordPersonalData,
   AppwriteErrorType.passwordPwned,
 
-  // Email / phone verification and one-time codes or links the user
-  // entered or opened.
+  // Email / phone verification: the user has to verify, or already did.
+  // userInvalidToken, userAlreadyExists and userRecoveryCodesAlreadyExists
+  // are left out: their messages read like developer output.
   AppwriteErrorType.userEmailNotVerified,
   AppwriteErrorType.userEmailAlreadyVerified,
   AppwriteErrorType.userPhoneNotVerified,
   AppwriteErrorType.userPhoneAlreadyVerified,
-  AppwriteErrorType.userInvalidToken,
 
   // MFA: the user has to complete a challenge, sign in again, or change
   // their own security settings.
   AppwriteErrorType.userMoreFactorsRequired,
   AppwriteErrorType.userChallengeRequired,
   AppwriteErrorType.userReauthenticationRequired,
-  AppwriteErrorType.userRecoveryCodesAlreadyExists,
   AppwriteErrorType.userAuthenticatorAlreadyVerified,
   AppwriteErrorType.userAuthenticatorLastFactor,
   AppwriteErrorType.userPasskeyLimitExceeded,

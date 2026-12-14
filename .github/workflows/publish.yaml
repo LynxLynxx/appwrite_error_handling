@@ -1,0 +1,28 @@
+name: Publish to pub.dev
+
+# Runs only for a pushed version tag (pub.dev tag pattern: v{{version}}; the
+# tag must equal the pubspec version). The pub.dev environment requires a
+# reviewer to approve each run before anything is published.
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: pub.dev
+    permissions:
+      contents: read
+      id-token: write # OIDC token for pub.dev
+    steps:
+      - uses: actions/checkout@v7
+      # setup-dart configures the pub.dev OIDC token; Flutter's pub uses it.
+      - uses: dart-lang/setup-dart@v1
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+      - run: flutter pub get
+      - run: flutter pub publish --dry-run
+      - run: flutter pub publish --force

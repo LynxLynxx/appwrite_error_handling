@@ -1,4 +1,6 @@
-## Unreleased
+## 0.1.0
+Known issue: in Arabic, `_appwrite.<domain>` in the `rule_claim_required` message can display scrambled in right-to-left text ([#23](https://github.com/LynxLynxx/appwrite_error_handling/issues/23)).
+
 * Documented every public API member
 * Added `AppwriteResult.fold`, which converts a result to the `Either` / `Result` type of any package (fpdart, either_dart, your own) in one line
 * Deprecated `handleResponse`, `handleVoidResponse`, `EitherX` and `OptionX`: the dartz dependency will be removed in 1.0.0. Use `handleResult(...).fold(Left.new, Right.new)` and `handleResult(...).failureOrNull` instead
@@ -16,8 +18,6 @@
 * Added `AppwriteErrorHandling.instance.messageOverride`, your own wording for any error: a `String? Function(AppwriteErrorType type, Locale locale)` whose non-null result becomes `translation`, for server types, `clientNetworkError` / `clientTimeout` / `clientSecureConnectionError` and `unknown`. New `AppwriteFailure.hasCustomMessage` tells such a failure apart. A callback that throws is caught and logged, and the built-in message is used
 * Added `AppwriteErrorHandling.instance.userFacingOverrides`, a `Map<AppwriteErrorType, bool>` that marks (`true`) or unmarks (`false`) types as user-facing on top of `userFacingTypes`. `isUserFacing` now checks the map first, then treats a failure with a custom message as user-facing, then uses `userFacingTypes`; `userMessage` and the default log follow it. The map is read when `isUserFacing` is called, so a change also applies to failures created earlier. Unknown server types are all `AppwriteErrorType.unknown`, so marking or overriding `unknown` applies to every one of them
 * TLS and certificate failures (`HandshakeException`, such as `CERTIFICATE_VERIFY_FAILED` or `WRONG_VERSION_NUMBER`), thrown directly or wrapped by the Appwrite SDK, get their own localized message instead of "An unknown error has occurred": "A secure connection could not be established. Please try again later" (`client_secure_connection_error`, all 16 languages), with the new `AppwriteErrorType.clientSecureConnectionError`. `isNetworkError` stays false for them. The type is in `userFacingTypes`, so the default log is quiet for it; the original error is in `failure.cause` and reaches `onFailure`. `TlsException` and `CertificateException` are not matched
-
-## 0.1.0
 * Added `handleResult`, returning a sealed `AppwriteResult` (`AppwriteSuccess` / `AppwriteError`) for projects that do not use dartz
 * Added `handleOrThrow`, which throws a localized `AppwriteFailure`, and `resolveFailure` for your own `catch` blocks
 * `AppwriteFailure` now implements `Exception`
@@ -25,7 +25,7 @@
 * Fixed: handling an error before `init` threw a `LateInitializationError`
 * Fixed: an unsupported locale threw instead of falling back to English
 * Fixed: `database_invalid` and several other error types were not translated; `TypeError` now uses its translated message
-* Updated to the current Appwrite server error list: 359 error types (was 135)
+* Updated to the current Appwrite server error list: 357 error types (the 353 Appwrite lists today plus 4 that older servers still send; was 135)
 * Added Hindi, Italian, Japanese, Korean, Turkish and Ukrainian; completed the Arabic translation
 * Supports `appwrite` SDK 13 to 29, `equatable` 2 and 3
 * **Breaking:** removed the unused `AppwriteErrorHandling.stream` / `streamController`

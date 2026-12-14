@@ -241,6 +241,7 @@ AppwriteErrorHandling.instance.userFacingOverrides = {
 Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_handling/issues):
 
 - [#11](https://github.com/LynxLynxx/appwrite_error_handling/issues/11) Translation review: native speakers welcome
+- [#23](https://github.com/LynxLynxx/appwrite_error_handling/issues/23) Known issue: in Arabic, `_appwrite.<domain>` can display scrambled in right-to-left text
 
 ## Contributing
 

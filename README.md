@@ -1,73 +1,128 @@
-# Appwrite Error Handling Wraper
+# Appwrite Error Handling
 
-This package provides a simple and effective way to handle errors from the [Appwrite](https://appwrite.io/) backend service. By using this package, you can leverage a simple way to handle Appwrite errors. Simply wrap your code in handleResponse function and it will handle all the errors for you, and return `Either<AppwriteException, T>` where `T` is the type of the response. Or you can use `handleVoidResponse` function to handle void responses.
+[![pub package](https://img.shields.io/pub/v/appwrite_error_handling.svg)](https://pub.dev/packages/appwrite_error_handling)
+[![pub points](https://img.shields.io/pub/points/appwrite_error_handling)](https://pub.dev/packages/appwrite_error_handling/score)
+[![license](https://img.shields.io/github/license/LynxLynxx/appwrite_error_handling)](LICENSE)
+
+Turns errors from the [Appwrite](https://appwrite.io/) SDK into localized, user-presentable messages. Wrap a request once and get the result in the style your project uses: dartz `Either`, a sealed `AppwriteResult`, or a plain `try` / `catch`.
 
 ## Features
 
-- **Singleton Instance:** Ensures a single instance of `AppwriteErrorHandling` is used throughout the app.
-- **Localization Support:** Package supports for 10 languages out of the box (en, pl, ar, bn, de, es, fr, pt, ru, zh).
-- **Dynamic Language Update:** Change the language of error messages at runtime.
+- **359 Appwrite error types** translated (Appwrite server error list as of December 2026, plus types only older servers send).
+- **16 languages:** ar, bn, de, en, es, fr, hi, it, ja, ko, pl, pt, ru, tr, uk, zh.
+- **No setup required:** messages use the device language, falling back to English.
+- **Three styles:** `handleResponse` (`Either`), `handleResult` (`AppwriteResult`), `handleOrThrow` (exceptions).
+- Works with every `appwrite` SDK from 13 to 29.
 
+## Installation
 
-## Getting started
-
-First of all, setup init language for your app. You can do it in the `main.dart` file. 
-```dart 
-import 'package:appwrite_error_handling/appwrite_error_handling.dart';
-
-void main() async {
-  await AppwriteErrorHandling.instance.init(Locale("pl"));
-  runApp(const MyApp());
-}
+```sh
+flutter pub add appwrite_error_handling
 ```
-
-Update language in settings screen or in any other place, where you want to change the language like bloc or provider. 
-```dart 
-import 'package:appwrite_error_handling/appwrite_error_handling.dart';
-
-void updateLanguage(Locale locale) async {
-  await AppwriteErrorHandling.instance.updateLanguage(locale);
-}
-```
-
-To handle errors in your code, you can use `handleResponse` function. or `handleVoidResponse` function. 
 
 ```dart
-/// in datasource class 
-class DataSource {
-    List<Todo> getTodos() async {
-       final todos = await databases.listDocuments(
-            databaseId: '<DATABASE_ID>',
-            collectionId: '[COLLECTION_ID]',
-        );
-        return todos.documents.map((e) => Todo.fromJson(e.data)).toList();
-    }
-}
-
-/// in repository class
-class Repository {
-    Future<Either<AppwriteException, List<Todo>>> getTodos() async {
-        return handleResponse((response) async {
-            return await DataSource().getTodos();
-        });
-    }
-}
-
-///somewhere in your code where you want to show data or error message to user like in a bloc
-    final result = await Repository().getTodos();
-    result.fold(
-        (failure) => showError(failure.exception.message),
-        (success) => showSuccess(success),
-    );
-
+import 'package:appwrite_error_handling/appwrite_error_handling.dart';
 ```
 
-## Additional information
+## Language
 
-If there are any questions or issues, please feel free to add issue in this [Repository](https://github.com/LynxLynxx/appwrite_error_handling/issues).
+Without any setup the device language is used. Pick one of these to control it:
 
-If there are any bad translations, please feel free to add issue in this [Repository](https://github.com/LynxLynxx/appwrite_error_handling/issues).
+```dart
+// 1. Follow the app's locale automatically (recommended)
+MaterialApp(
+  localizationsDelegates: const [
+    AppwriteErrorHandling.delegate,
+    ...GlobalMaterialLocalizations.delegates,
+  ],
+  supportedLocales: AppwriteErrorHandling.supportedLocales,
+);
+
+// 2. Set it yourself, any time
+AppwriteErrorHandling.instance.locale = const Locale('pl');
+```
+
+Unsupported languages fall back to English. Only the language code is used, so `pt_BR` resolves to `pt`.
+
+> The `appwrite` package exports its own `Locale` service. If it clashes with Flutter's `Locale`, import it with `import 'package:appwrite/appwrite.dart' hide Locale;`.
+
+## Handling errors
+
+Every style gives you an `AppwriteFailure` with:
+
+- `translation`: the localized message,
+- `exception`: the original `AppwriteException`,
+- `exceptionType` / `exceptionCode`: shortcuts to its type and HTTP code.
+
+### Either (dartz)
+
+```dart
+Future<Either<AppwriteFailure, User>> getUser() =>
+    handleResponse(() => account.get());
+
+final result = await getUser();
+result.fold(
+  (failure) => showError(failure.translation),
+  (user) => showUser(user),
+);
+
+// For requests without a useful return value: Option<AppwriteFailure>
+final failure = await handleVoidResponse(() => account.deleteSession(sessionId: 'current'));
+```
+
+### Result (no dartz in your code)
+
+```dart
+switch (await handleResult(() => account.get())) {
+  case AppwriteSuccess(:final value):
+    showUser(value);
+  case AppwriteError(:final failure):
+    showError(failure.translation);
+}
+```
+
+`AppwriteResult` also has `valueOrNull`, `failureOrNull` and `isSuccess`.
+
+### try / catch
+
+```dart
+try {
+  final user = await handleOrThrow(() => account.get());
+  showUser(user);
+} on AppwriteFailure catch (failure) {
+  showError(failure.translation);
+}
+```
+
+### Your own catch block
+
+`resolveFailure` converts anything you caught into an `AppwriteFailure`:
+
+```dart
+try {
+  await account.get();
+} catch (e) {
+  showError(resolveFailure(e).translation);
+}
+```
+
+## Roadmap
+
+Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_handling/issues):
+
+- [#2](https://github.com/LynxLynxx/appwrite_error_handling/issues/2) Separate user-facing errors from developer errors
+- [#3](https://github.com/LynxLynxx/appwrite_error_handling/issues/3) Localized network and timeout errors
+- [#4](https://github.com/LynxLynxx/appwrite_error_handling/issues/4) Keep the original error and stack trace
+- [#7](https://github.com/LynxLynxx/appwrite_error_handling/issues/7) Typed `AppwriteErrorType` enum
+- [#8](https://github.com/LynxLynxx/appwrite_error_handling/issues/8) Custom message overrides
+- [#11](https://github.com/LynxLynxx/appwrite_error_handling/issues/11) Translation review: native speakers welcome
 
 ## Contributing
 
-If you would like to contribute to this package, please feel free to create a pull request or open an issue in this [Repository](https://github.com/LynxLynxx/appwrite_error_handling/).
+Questions, bugs and bad translations: please open an issue in the [repository](https://github.com/LynxLynxx/appwrite_error_handling/issues). Pull requests are welcome.
+
+Messages live in `lib/l10n/intl_<lang>.arb`; `intl_en.arb` is the template. After editing, regenerate:
+
+```sh
+flutter gen-l10n && dart run tool/generate_resolver.dart
+```

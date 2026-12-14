@@ -1,36 +1,131 @@
+import 'dart:convert';
+import 'dart:io';
 import 'dart:ui';
 
+import 'package:appwrite/appwrite.dart' show AppwriteException;
 import 'package:appwrite_error_handling/appwrite_error_handling.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+Map<String, String> arb(String lang) =>
+    (jsonDecode(File('lib/l10n/intl_$lang.arb').readAsStringSync()) as Map)
+        .cast<String, String>()
+      ..remove('@@locale');
+
 void main() {
-  test('AppwriteErrorHandling', () {
-    expect(AppwriteErrorHandling.instance, isNotNull);
+  final handling = AppwriteErrorHandling.instance;
+  final en = arb('en');
+
+  setUp(() => handling.locale = const Locale('en'));
+
+  group('locale', () {
+    test('works without init', () async {
+      final result = await handleResponse<int>(
+          () => throw AppwriteException('x', 404, 'user_not_found'));
+      expect(result.asLeft().translation, isNotEmpty);
+    });
+
+    test('init without locale uses the device locale', () async {
+      await handling.init();
+      expect(handling.locale.languageCode,
+          PlatformDispatcher.instance.locale.languageCode);
+    });
+
+    test('init / updateLanguage / setter change the language', () async {
+      await handling.init(const Locale('pl'));
+      expect(handling.appLocalizations.user_not_found,
+          arb('pl')['user_not_found']);
+      await handling.updateLanguage(const Locale('de'));
+      expect(handling.locale, const Locale('de'));
+      handling.locale = const Locale('pt', 'BR');
+      expect(handling.locale, const Locale('pt'));
+    });
+
+    test('unsupported language falls back to English', () {
+      handling.locale = const Locale('xx');
+      expect(handling.appLocalizations.general_unknown, en['general_unknown']);
+    });
+
+    test('every supported locale is fully translated', () {
+      for (final locale in AppwriteErrorHandling.supportedLocales) {
+        final translated = arb(locale.languageCode);
+        expect(translated.keys.toSet(), en.keys.toSet(), reason: '$locale');
+        handling.locale = locale;
+        expect(handling.appLocalizations.general_unknown,
+            translated['general_unknown']);
+      }
+    });
+
+    testWidgets('delegate follows the app locale', (tester) async {
+      await tester.pumpWidget(Localizations(
+        locale: const Locale('fr'),
+        delegates: const [
+          AppwriteErrorHandling.delegate,
+          DefaultWidgetsLocalizations.delegate,
+        ],
+        child: const SizedBox(),
+      ));
+      await tester.pump();
+      expect(handling.locale, const Locale('fr'));
+    });
   });
 
-  test('AppwriteErrorHandling.init', () async {
-    await AppwriteErrorHandling.instance.init(null);
-    expect(AppwriteErrorHandling.instance.appLocalizations, isNotNull);
+  group('resolving', () {
+    test('every error type in the template ARB is translated', () {
+      for (final MapEntry(:key, :value) in en.entries) {
+        if (key == 'typeError') continue; // not an Appwrite type
+        final failure =
+            resolveFailure(AppwriteException('server message', 400, key));
+        expect(failure.translation, value, reason: key);
+      }
+    });
+
+    test('type lookup is case insensitive, unknown types are generic', () {
+      expect(
+          resolveFailure(
+                  AppwriteException('', 400, 'ATTRIBUTE_TYPE_NOT_SUPPORTED'))
+              .translation,
+          en['attribute_type_not_supported']);
+      expect(resolveFailure(AppwriteException('', 400, 'nope')).translation,
+          en['general_unknown']);
+      expect(resolveFailure(AppwriteException('offline')).translation,
+          en['general_unknown']);
+      expect(
+          resolveFailure(StateError('x')).translation, en['general_unknown']);
+    });
   });
 
-  test('AppwriteErrorHandling.updateLanguage', () async {
-    await AppwriteErrorHandling.instance.init(null);
-    await AppwriteErrorHandling.instance.updateLanguage(const Locale("en"));
-    expect(AppwriteErrorHandling.instance.appLocalizations, isNotNull);
-  });
+  group('handlers', () {
+    Future<int> ok() async => 1;
+    Future<int> fail() async =>
+        throw AppwriteException('x', 404, 'user_not_found');
 
-  test(
-      "AppwriteErrorHandling return correct translated message for default language (EN)",
-      () async {
-    await AppwriteErrorHandling.instance.init(null);
-    expect(AppwriteErrorHandling.instance.appLocalizations.general_unknown,
-        "An unknown error has occurred. Please check the logs for more information");
-  });
+    test('handleResponse', () async {
+      expect((await handleResponse(ok)).asRight(), 1);
+      expect((await handleResponse(fail)).asLeft().translation,
+          en['user_not_found']);
+    });
 
-  test("AppwriteErrorHandling return correct translated message for Polish",
-      () async {
-    await AppwriteErrorHandling.instance.init(const Locale("pl"));
-    expect(AppwriteErrorHandling.instance.appLocalizations.general_unknown,
-        "Wystąpił nieznany błąd. Sprawdź dzienniki, aby uzyskać więcej informacji");
+    test('handleVoidResponse', () async {
+      expect((await handleVoidResponse(ok)).isNone(), isTrue);
+      expect((await handleVoidResponse(fail)).asOption().exceptionCode, 404);
+    });
+
+    test('handleResult', () async {
+      expect(await handleResult(ok), isA<AppwriteSuccess<int>>());
+      expect((await handleResult(ok)).valueOrNull, 1);
+      final result = await handleResult(fail);
+      expect(result.isSuccess, isFalse);
+      expect(result.failureOrNull?.exceptionType, 'user_not_found');
+    });
+
+    test('handleOrThrow', () async {
+      expect(await handleOrThrow(ok), 1);
+      await expectLater(
+        handleOrThrow(fail),
+        throwsA(isA<AppwriteFailure>()
+            .having((f) => f.translation, 'translation', en['user_not_found'])),
+      );
+    });
   });
 }

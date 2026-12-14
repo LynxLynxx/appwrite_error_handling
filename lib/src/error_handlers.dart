@@ -1,59 +1,100 @@
 import 'dart:developer';
 
 import 'package:appwrite/appwrite.dart';
-import 'package:appwrite_error_handling/appwrite_error_handling.dart';
 import 'package:dartz/dartz.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
-part "resolve_appwrite_failure.dart";
-part "resolve_common_failure.dart";
+import 'appwrite_error_handling.dart';
+import 'appwrite_failures.dart';
+import 'appwrite_result.dart';
+import 'error_translations.dart';
 
-/// Handles a response from a given [request] function, encapsulating the results inside an `Either` type.
-/// This function manages exceptions, converting them into `AppwriteFailure` instances.
+/// Converts any thrown [error] into an [AppwriteFailure] with a message in
+/// the current language. Use it in your own `catch` blocks:
 ///
 /// ```dart
-/// handleResponse<ResponseType>(request);
+/// try {
+///   await account.get();
+/// } catch (e) {
+///   showError(resolveFailure(e).translation);
+/// }
 /// ```
+AppwriteFailure resolveFailure(Object error) => switch (error) {
+      AppwriteFailure() => error,
+      AppwriteException() => resolveAppwriteFailure(error),
+      _ => resolveCommonFailure(error),
+    };
+
+/// Runs [request] and returns its value; on any error throws an
+/// [AppwriteFailure] with a localized message. No `Either` involved.
 ///
-/// The function will attempt to execute the [request] and return the result wrapped in a `Right` instance. If an
-/// `AppwriteException` is thrown, it will catch it and return a `Left` instance containing an `AppwriteFailure`.
-/// Other exceptions are also caught and converted into `AppwriteFailure`.
-///
-/// - Parameter request: A function that returns a `Future` of type [ResponseType].
-/// - Returns: An `Either` instance containing an `AppwriteFailure` (Left) or the successful response (Right).
-Future<Either<AppwriteFailure, ResponseType>> handleResponse<ResponseType>(
-    ValueGetter<Future<ResponseType>> request) async {
+/// ```dart
+/// try {
+///   final user = await handleOrThrow(() => account.get());
+/// } on AppwriteFailure catch (failure) {
+///   showError(failure.translation);
+/// }
+/// ```
+Future<T> handleOrThrow<T>(ValueGetter<Future<T>> request) async {
   try {
-    final response = await request();
-    return Right(response);
-  } on AppwriteException catch (e) {
-    return Left(resolveAppwriteFailure(e));
-  } catch (e) {
-    return Left(resolveCommonFailure(e));
+    return await request();
+  } catch (e, stackTrace) {
+    Error.throwWithStackTrace(resolveFailure(e), stackTrace);
   }
 }
 
-/// Handles a response from a given [request] function that does not return a value, encapsulating errors inside an `Option` type.
-/// This function manages exceptions, converting them into `AppwriteFailure` instances.
-///
-/// ```dart
-/// handleVoidResponse<ResponseType>(request);
-/// ```
-///
-/// The function attempts to execute the [request] and, if successful, returns `None`. If an `AppwriteException`
-/// is thrown, it catches it and returns `Some` instance containing an `AppwriteFailure`. Other exceptions are also caught
-/// and converted into `AppwriteFailure`.
-///
-/// - Parameter request: A function that returns a `Future` of type [ResponseType] but whose response is ignored.
-/// - Returns: An `Option` instance containing `None` on success or `Some(AppwriteFailure)` on failure.
+/// Runs [request] and returns an [AppwriteResult]: [AppwriteSuccess] with the
+/// value, or [AppwriteError] with a localized [AppwriteFailure]. Never throws.
+Future<AppwriteResult<T>> handleResult<T>(
+    ValueGetter<Future<T>> request) async {
+  try {
+    return AppwriteSuccess(await request());
+  } catch (e) {
+    return AppwriteError(resolveFailure(e));
+  }
+}
+
+/// Runs [request] and returns a dartz `Either`: `Right` with the value, or
+/// `Left` with a localized [AppwriteFailure]. Never throws.
+Future<Either<AppwriteFailure, ResponseType>> handleResponse<ResponseType>(
+    ValueGetter<Future<ResponseType>> request) async {
+  try {
+    return Right(await request());
+  } catch (e) {
+    return Left(resolveFailure(e));
+  }
+}
+
+/// Runs a [request] whose value is ignored and returns a dartz `Option`:
+/// `None` on success, or `Some` with a localized [AppwriteFailure].
 Future<Option<AppwriteFailure>> handleVoidResponse<ResponseType>(
     ValueGetter<Future<ResponseType>> request) async {
   try {
     await request();
-    return None();
-  } on AppwriteException catch (e) {
-    return Some(resolveAppwriteFailure(e));
+    return const None();
   } catch (e) {
-    return Some(resolveCommonFailure(e));
+    return Some(resolveFailure(e));
   }
+}
+
+@visibleForTesting
+AppwriteFailure resolveAppwriteFailure(AppwriteException e) {
+  final translations = AppwriteErrorHandling.instance.appLocalizations;
+  final type = e.type ?? '';
+  final translation = translateErrorType(translations, type.toLowerCase());
+  // Client-side errors (network, invalid endpoint) have no type; only log
+  // server types this package does not know yet.
+  if (translation == null && type.isNotEmpty) {
+    log("Unknown AppwriteException type: $type with message: ${e.message} and code: ${e.code}. Please report this as issue on github.");
+  }
+  return AppwriteFailure(translation ?? translations.general_unknown, e);
+}
+
+@visibleForTesting
+AppwriteFailure resolveCommonFailure(Object e) {
+  final translations = AppwriteErrorHandling.instance.appLocalizations;
+  return AppwriteFailure(
+    e is TypeError ? translations.typeError : translations.general_unknown,
+    AppwriteException(e.toString()),
+  );
 }

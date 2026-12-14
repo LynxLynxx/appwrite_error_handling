@@ -1,79 +1,14 @@
-import 'package:appwrite/appwrite.dart' as appwrite;
+import 'package:appwrite/appwrite.dart' hide Locale;
 import 'package:appwrite_error_handling/appwrite_error_handling.dart';
-import 'package:appwrite_error_handling/src/appwrite_failures.dart';
-import 'package:dartz/dartz.dart' as dartz;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
-//class Todo
-class Todo {
-  final String? $id;
-  final String? title;
-  final String? description;
-  final String? status;
-  final String? createdAt;
-  final String? updatedAt;
+final account = Account(
+  Client()
+      .setEndpoint('https://cloud.appwrite.io/v1')
+      .setProject('<PROJECT_ID>'),
+);
 
-  Todo({
-    this.$id,
-    this.title,
-    this.description,
-    this.status,
-    this.createdAt,
-    this.updatedAt,
-  });
-
-  factory Todo.fromJson(Map<String, dynamic> json) => Todo(
-        $id: json['\$id'],
-        title: json['title'],
-        description: json['description'],
-        status: json['status'],
-        createdAt: json['\$createdAt'],
-        updatedAt: json['\$updatedAt'],
-      );
-
-  Map<String, dynamic> toJson() => {
-        '\$id': $id,
-        'title': title,
-        'description': description,
-        'status': status,
-      };
-}
-
-//Datasource class
-class DataSource {
-  final databases = appwrite.Databases(appwrite.Client());
-  Future<List<Todo>> getTodos() async {
-    final todos = await databases.listDocuments(
-      databaseId: '<DATABASE_ID>',
-      collectionId: '[COLLECTION_ID]',
-    );
-    return todos.documents.map((e) => Todo.fromJson(e.data)).toList();
-  }
-}
-
-//Repository class
-class Repository {
-  final DataSource dataSource = DataSource();
-  Future<dartz.Either<AppwriteFailure, List<Todo>>> getTodos() async {
-    return await handleResponse(() async {
-      return await DataSource().getTodos();
-    });
-  }
-}
-
-//Usecase
-class UseCase {
-  final Repository repository = Repository();
-  Future<dartz.Either<AppwriteFailure, List<Todo>>> getTodos() async {
-    return await repository.getTodos();
-  }
-}
-
-Future<void> main() async {
-  await AppwriteErrorHandling.instance.init(const Locale("pl"));
-  await AppwriteErrorHandling.instance.updateLanguage(const Locale('en'));
-  runApp(const MyApp());
-}
+void main() => runApp(const MyApp());
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -81,57 +16,71 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      title: 'Appwrite Error Handling',
+      // Error messages follow the app's locale automatically.
+      localizationsDelegates: const [
+        AppwriteErrorHandling.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: AppwriteErrorHandling.supportedLocales,
+      home: const HomePage(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
 
   @override
-  State<MyHomePage> createState() => _MyHomePageState();
+  State<HomePage> createState() => _HomePageState();
 }
 
-class _MyHomePageState extends State<MyHomePage> {
-  final UseCase useCase = UseCase();
-  String text = '';
+class _HomePageState extends State<HomePage> {
+  String text = 'Pick a style';
 
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-    _getTodos();
+  // 1. dartz Either
+  Future<void> _either() async {
+    final result = await handleResponse(() => account.get());
+    setState(() => text = result.fold((f) => f.translation, (u) => u.name));
   }
 
-  _getTodos() async {
-    final result = await useCase.getTodos();
+  // 2. Result + pattern matching, no dartz needed
+  Future<void> _result() async {
+    final result = await handleResult(() => account.get());
     setState(() {
-      text = result.fold(
-        (failure) => failure.translation,
-        (todos) => "TODOS ARE HERE, U can use them",
-      );
+      text = switch (result) {
+        AppwriteSuccess(:final value) => value.name,
+        AppwriteError(:final failure) => failure.translation,
+      };
     });
+  }
+
+  // 3. plain try / catch
+  Future<void> _tryCatch() async {
+    try {
+      final user = await handleOrThrow(() => account.get());
+      setState(() => text = user.name);
+    } on AppwriteFailure catch (failure) {
+      setState(() => text = failure.translation);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
-      ),
-      body: const Center(
+      appBar: AppBar(title: const Text('Appwrite Error Handling')),
+      body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[],
+          children: [
+            Padding(padding: const EdgeInsets.all(16), child: Text(text)),
+            FilledButton(onPressed: _either, child: const Text('Either')),
+            FilledButton(onPressed: _result, child: const Text('Result')),
+            FilledButton(
+              onPressed: _tryCatch,
+              child: const Text('try / catch'),
+            ),
+          ],
         ),
       ),
     );

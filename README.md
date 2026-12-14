@@ -9,7 +9,7 @@ Turns errors from the [Appwrite](https://appwrite.io/) SDK into localized, user-
 
 ## Features
 
-- **359 Appwrite error types** translated (Appwrite server error list as of December 2026, plus types only older servers send).
+- **357 Appwrite error types** translated (Appwrite server error list as of December 2026, plus types only older servers send).
 - **16 languages:** ar, bn, de, en, es, fr, hi, it, ja, ko, pl, pt, ru, tr, uk, zh.
 - **No setup required:** messages use the device language, falling back to English.
 - **Your style:** `handleResult` (`AppwriteResult`, convertible to any `Either` with `fold`) or `handleOrThrow` (exceptions).

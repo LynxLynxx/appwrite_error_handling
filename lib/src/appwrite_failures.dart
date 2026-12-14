@@ -7,7 +7,8 @@ import 'package:appwrite_error_handling/src/client_error.dart';
 import 'package:appwrite_error_handling/src/user_facing_types.dart';
 import 'package:equatable/equatable.dart';
 
-/// An Appwrite error with a localized, user-presentable [translation].
+/// An Appwrite error with two localized messages: [userMessage] to show in
+/// the UI, and [translation] with all the detail.
 ///
 /// Implements [Exception], so it can be thrown and caught as well as
 /// returned inside `Either` / `AppwriteResult`.

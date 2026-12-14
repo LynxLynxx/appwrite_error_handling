@@ -41,8 +41,9 @@ class AppwriteErrorHandling {
   /// };
   /// ```
   ///
-  /// - An [AppwriteFailure] that passes through unchanged (thrown inside a
-  ///   request, or flowing through nested handlers) is not reported again.
+  /// - An [AppwriteFailure] that reaches a handler unchanged is not
+  ///   reported: one created by a handler was already reported, and one
+  ///   your own code built never is.
   /// - An error thrown by the callback, or by the future an `async`
   ///   callback returns, is logged and never changes the handler's result.
   /// - While this is null, a failure is written to the `dart:developer` log

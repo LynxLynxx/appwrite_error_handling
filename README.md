@@ -147,7 +147,7 @@ AppwriteErrorHandling.instance.onFailure = (failure) {
 };
 ```
 
-- It is called once for every failure created by `handleResult`, `handleOrThrow`, `handleResponse`, `handleVoidResponse` or `resolveFailure`. A failure that passes through unchanged (nested handlers, or an `AppwriteFailure` your request threw itself) is not reported a second time.
+- It is called once for every failure created by `handleResult`, `handleOrThrow`, `handleResponse`, `handleVoidResponse` or `resolveFailure`. An `AppwriteFailure` that reaches a handler unchanged is not reported: one created by a handler was already reported, and one your own code built never is.
 - A callback that throws, or an `async` one whose future fails, is caught and logged; the handler's result is never affected.
 - **Without a callback**, failures go to the `dart:developer` log (name `appwrite_error_handling`, with the error and stack trace), except user-facing ones: a wrong password, a rate limit or a device that is offline writes nothing.
 - **With a callback**, you receive every failure, user-facing or not, and the default log is off. To keep expected errors out of your reports, filter them yourself:
@@ -198,7 +198,6 @@ switch (failure.type) {
 
 Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_handling/issues):
 
-- [#4](https://github.com/LynxLynxx/appwrite_error_handling/issues/4) Keep the original error and stack trace
 - [#8](https://github.com/LynxLynxx/appwrite_error_handling/issues/8) Custom message overrides
 - [#11](https://github.com/LynxLynxx/appwrite_error_handling/issues/11) Translation review: native speakers welcome
 

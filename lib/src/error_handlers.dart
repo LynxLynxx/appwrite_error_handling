@@ -25,8 +25,9 @@ import 'package:flutter/foundation.dart';
 /// An [error] that already is an [AppwriteFailure] is returned unchanged.
 ///
 /// A failure created here is reported once to
-/// `AppwriteErrorHandling.instance.onFailure`; one returned unchanged was
-/// reported when it was created and is not reported again.
+/// `AppwriteErrorHandling.instance.onFailure`. One returned unchanged is
+/// not reported: a failure created by a handler was already reported, and
+/// one your own code built never is.
 AppwriteFailure resolveFailure(Object error, [StackTrace? stackTrace]) {
   if (error is AppwriteFailure) return error;
   final failure = error is AppwriteException

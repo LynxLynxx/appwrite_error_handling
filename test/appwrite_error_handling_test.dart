@@ -4,6 +4,7 @@ import 'dart:ui';
 
 import 'package:appwrite/appwrite.dart' show AppwriteException;
 import 'package:appwrite_error_handling/appwrite_error_handling.dart';
+import 'package:dartz/dartz.dart' show Either, Left, Right;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -142,6 +143,25 @@ void main() {
       final result = await handleResult(fail);
       expect(result.isSuccess, isFalse);
       expect(result.failureOrNull?.exceptionType, 'user_not_found');
+    });
+
+    test('fold converts to any Either; every style gives the same failure',
+        () async {
+      final Either<AppwriteFailure, int> right =
+          (await handleResult(ok)).fold(Left.new, Right.new);
+      expect(right, const Right<AppwriteFailure, int>(1));
+
+      // One instance: AppwriteException has no value equality.
+      final exception = AppwriteException('x', 404, 'user_not_found');
+      Future<int> fail() async => throw exception;
+      final expected = resolveFailure(exception);
+      final Either<AppwriteFailure, int> left =
+          (await handleResult(fail)).fold(Left.new, Right.new);
+      expect(left.asLeft(), expected);
+      expect((await handleResponse(fail)).asLeft(), expected);
+      expect((await handleVoidResponse(fail)).asOption(), expected);
+      expect((await handleResult(fail)).failureOrNull, expected);
+      await expectLater(handleOrThrow(fail), throwsA(expected));
     });
 
     test('handleOrThrow', () async {

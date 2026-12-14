@@ -38,13 +38,13 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   String text = 'Pick a style';
 
-  // 1. dartz Either
+  // 1. fold: also the one-line bridge to the Either of dartz, fpdart, ...
   Future<void> _either() async {
-    final result = await handleResponse(() => account.get());
+    final result = await handleResult(() => account.get());
     setState(() => text = result.fold((f) => f.translation, (u) => u.name));
   }
 
-  // 2. Result + pattern matching, no dartz needed
+  // 2. Result + pattern matching
   Future<void> _result() async {
     final result = await handleResult(() => account.get());
     setState(() {

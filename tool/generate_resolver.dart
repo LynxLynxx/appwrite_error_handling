@@ -12,7 +12,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-const _l10n = 'lib/src/gen_l10n/app_localizations.dart';
+const _l10nDir = 'lib/src/gen_l10n';
+const _l10n = '$_l10nDir/app_localizations.dart';
 const _resolver = 'lib/src/error_translations.dart';
 
 void _run(String executable, List<String> arguments) {
@@ -24,19 +25,29 @@ void _run(String executable, List<String> arguments) {
   }
 }
 
+const _generateFlag = '\nflutter:\n  generate: true\n';
+
 void _genL10n() {
   // gen-l10n refuses to run without `flutter: generate: true`, but with that
   // flag every `flutter pub get` / `flutter test` regenerates the files and
   // undoes step 2. So the flag is only present while gen-l10n runs.
-  // ponytail: edits pubspec.yaml in place; if the run is killed midway,
-  // `git checkout pubspec.yaml`. Use a scratch --project-dir if this bites.
   final pubspec = File('pubspec.yaml');
-  final original = pubspec.readAsStringSync();
-  pubspec.writeAsStringSync('$original\nflutter:\n  generate: true\n');
+  var clean = pubspec.readAsStringSync();
+  // Left behind by an interrupted run: start from the clean pubspec again.
+  if (clean.endsWith(_generateFlag)) {
+    clean = clean.substring(0, clean.length - _generateFlag.length);
+  }
+  if (RegExp(r'^flutter:', multiLine: true).hasMatch(clean)) {
+    throw StateError('pubspec.yaml has a top-level `flutter:` section, so '
+        'the temporary `generate: true` flag cannot simply be appended. '
+        'Nothing was changed. Teach _genL10n in tool/generate_resolver.dart '
+        'to add the flag inside that section (and remove it afterwards).');
+  }
+  pubspec.writeAsStringSync('$clean$_generateFlag');
   try {
     _run('flutter', ['gen-l10n']);
   } finally {
-    pubspec.writeAsStringSync(original);
+    pubspec.writeAsStringSync(clean);
   }
 }
 
@@ -68,8 +79,24 @@ void _stripDefaultDelegates() {
 }
 
 void main() {
-  _genL10n();
-  _stripDefaultDelegates();
+  // gen-l10n overwrites the committed files before the strip check runs, so
+  // put them back if anything fails: the tree must always compile.
+  final dir = Directory(_l10nDir);
+  final before = {
+    for (final f in dir.listSync().whereType<File>())
+      f.path: f.readAsStringSync(),
+  };
+  try {
+    _genL10n();
+    _stripDefaultDelegates();
+  } catch (_) {
+    for (final f in dir.listSync().whereType<File>()) {
+      if (!before.containsKey(f.path)) f.deleteSync();
+    }
+    before.forEach((path, content) => File(path).writeAsStringSync(content));
+    stderr.writeln('Regeneration failed; $_l10nDir was restored.');
+    rethrow;
+  }
   final arb = jsonDecode(File('lib/l10n/intl_en.arb').readAsStringSync())
       as Map<String, dynamic>;
   final keys = arb.keys.where((k) => !k.startsWith('@'));

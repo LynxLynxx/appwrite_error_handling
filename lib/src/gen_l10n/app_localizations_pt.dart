@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsPt extends AppwriteErrorLocalizations {
       'A solicitação expirou. Por favor, tente novamente';
 
   @override
+  String get client_secure_connection_error =>
+      'Não foi possível estabelecer uma conexão segura. Por favor, tente novamente mais tarde';
+
+  @override
   String get client_generic_error =>
       'Algo deu errado. Por favor, tente novamente';
 

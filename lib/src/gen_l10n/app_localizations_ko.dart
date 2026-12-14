@@ -36,6 +36,10 @@ class AppwriteErrorLocalizationsKo extends AppwriteErrorLocalizations {
   String get client_timeout => '요청 시간이 초과되었습니다. 다시 시도하세요';
 
   @override
+  String get client_secure_connection_error =>
+      '보안 연결을 설정할 수 없습니다. 잠시 후 다시 시도하세요';
+
+  @override
   String get client_generic_error => '문제가 발생했습니다. 다시 시도하세요';
 
   @override

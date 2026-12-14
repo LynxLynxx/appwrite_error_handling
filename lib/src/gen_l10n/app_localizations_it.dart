@@ -39,6 +39,10 @@ class AppwriteErrorLocalizationsIt extends AppwriteErrorLocalizations {
   String get client_timeout => 'La richiesta è scaduta. Riprova';
 
   @override
+  String get client_secure_connection_error =>
+      'Impossibile stabilire una connessione sicura. Riprova più tardi';
+
+  @override
   String get client_generic_error => 'Qualcosa è andato storto. Riprova';
 
   @override

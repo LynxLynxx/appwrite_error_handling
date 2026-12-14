@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsTr extends AppwriteErrorLocalizations {
       'İstek zaman aşımına uğradı. Lütfen tekrar deneyin';
 
   @override
+  String get client_secure_connection_error =>
+      'Güvenli bağlantı kurulamadı. Lütfen daha sonra tekrar deneyin';
+
+  @override
   String get client_generic_error =>
       'Bir şeyler ters gitti. Lütfen tekrar deneyin';
 

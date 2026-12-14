@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsEs extends AppwriteErrorLocalizations {
       'Se agotó el tiempo de espera de la solicitud. Por favor, inténtalo de nuevo';
 
   @override
+  String get client_secure_connection_error =>
+      'No se pudo establecer una conexión segura. Por favor, inténtalo de nuevo más tarde';
+
+  @override
   String get client_generic_error =>
       'Algo salió mal. Por favor, inténtalo de nuevo';
 

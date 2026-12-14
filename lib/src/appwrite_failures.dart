@@ -58,6 +58,8 @@ class AppwriteFailure extends Equatable implements Exception {
   /// - [AppwriteErrorType.clientNetworkError] or
   ///   [AppwriteErrorType.clientTimeout] exactly when [isNetworkError] is
   ///   true, never for a server error;
+  /// - [AppwriteErrorType.clientSecureConnectionError] for a TLS or
+  ///   certificate failure (`HandshakeException`), never for a server error;
   /// - [AppwriteErrorType.unknown] when there is no type, or it is one this
   ///   package does not know. [exceptionType] still has the raw string.
   AppwriteErrorType get type {
@@ -65,10 +67,13 @@ class AppwriteFailure extends Equatable implements Exception {
     if (clientError != null) return AppwriteErrorType.fromValue(clientError);
     final type = AppwriteErrorType.fromValue(exception.type);
     // A client kind only ever comes from the classifier above.
-    return type == AppwriteErrorType.clientNetworkError ||
-            type == AppwriteErrorType.clientTimeout
-        ? AppwriteErrorType.unknown
-        : type;
+    return switch (type) {
+      AppwriteErrorType.clientNetworkError ||
+      AppwriteErrorType.clientTimeout ||
+      AppwriteErrorType.clientSecureConnectionError =>
+        AppwriteErrorType.unknown,
+      _ => type,
+    };
   }
 
   /// The HTTP status code of the error, if any.
@@ -84,11 +89,18 @@ class AppwriteFailure extends Equatable implements Exception {
   ///   `.timeout()` on the request, and socket-level timeouts.
   ///
   /// False for server errors, for TLS / certificate failures
-  /// (`HandshakeException`) and for the `ClientException`s of a redirect
-  /// loop or a closed client. On web a CORS rejection is indistinguishable
-  /// from a lost connection and is true as well.
+  /// (`HandshakeException`, [type] is
+  /// [AppwriteErrorType.clientSecureConnectionError]: retrying or checking
+  /// the network does not fix a certificate) and for the `ClientException`s
+  /// of a redirect loop or a closed client. On web a CORS rejection is
+  /// indistinguishable from a lost connection and is true as well.
   /// Does not depend on the language of [translation].
-  bool get isNetworkError => clientErrorType(exception, cause) != null;
+  bool get isNetworkError => switch (type) {
+        AppwriteErrorType.clientNetworkError ||
+        AppwriteErrorType.clientTimeout =>
+          true,
+        _ => false,
+      };
 
   /// Whether [translation] is something an end user can understand and act
   /// on (wrong password, rate limit, no connection, ...). The first of these

@@ -14,6 +14,7 @@ String? translateErrorType(AppwriteErrorLocalizations t, String type) =>
       'typeerror' => t.typeError,
       'client_network_error' => t.client_network_error,
       'client_timeout' => t.client_timeout,
+      'client_secure_connection_error' => t.client_secure_connection_error,
       'client_generic_error' => t.client_generic_error,
       'general_unknown' => t.general_unknown,
       'general_mock' => t.general_mock,

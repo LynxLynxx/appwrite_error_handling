@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsHi extends AppwriteErrorLocalizations {
       'अनुरोध का समय समाप्त हो गया। कृपया फिर से प्रयास करें';
 
   @override
+  String get client_secure_connection_error =>
+      'सुरक्षित कनेक्शन स्थापित नहीं किया जा सका। कृपया बाद में फिर से प्रयास करें';
+
+  @override
   String get client_generic_error => 'कुछ गलत हो गया। कृपया फिर से प्रयास करें';
 
   @override

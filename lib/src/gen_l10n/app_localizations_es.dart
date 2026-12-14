@@ -40,6 +40,10 @@ class AppwriteErrorLocalizationsEs extends AppwriteErrorLocalizations {
       'Se agotó el tiempo de espera de la solicitud. Por favor, inténtalo de nuevo';
 
   @override
+  String get client_generic_error =>
+      'Algo salió mal. Por favor, inténtalo de nuevo';
+
+  @override
   String get general_unknown =>
       'Ha ocurrido un error desconocido. Por favor, revisa los registros para obtener más información';
 

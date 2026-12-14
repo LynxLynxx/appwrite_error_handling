@@ -23,6 +23,7 @@ const _keep = {
   'typeError',
   'client_network_error',
   'client_timeout',
+  'client_generic_error',
   'general_query_limit_exceeded',
   'project_unknown',
   'team_invite_already_exists',

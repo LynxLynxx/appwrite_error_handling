@@ -39,6 +39,9 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
   String get client_timeout => 'انتهت مهلة الطلب. يرجى المحاولة مرة أخرى';
 
   @override
+  String get client_generic_error => 'حدث خطأ ما. يرجى المحاولة مرة أخرى';
+
+  @override
   String get general_unknown =>
       'حدث خطأ غير معروف. يرجى التحقق من السجلات للحصول على مزيد من المعلومات';
 

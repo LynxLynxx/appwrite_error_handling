@@ -8,6 +8,7 @@
     "typeError": "Desculpe, ocorreu um erro ao processar sua solicitação. Parece que um objeto não pôde ser transformado na classe ou modelo esperado. Verifique sua entrada e tente novamente",
     "client_network_error": "Sem conexão com a internet. Por favor, verifique sua rede e tente novamente",
     "client_timeout": "A solicitação expirou. Por favor, tente novamente",
+    "client_generic_error": "Algo deu errado. Por favor, tente novamente",
     "general_unknown": "Ocorreu um erro desconhecido. Por favor, verifique os logs para mais informações",
     "general_mock": "Erros gerais lançados pelo controlador mock usado para testes",
     "general_access_forbidden": "O acesso a esta API é proibido",

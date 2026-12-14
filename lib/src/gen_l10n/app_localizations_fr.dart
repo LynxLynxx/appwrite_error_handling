@@ -39,6 +39,10 @@ class AppwriteErrorLocalizationsFr extends AppwriteErrorLocalizations {
   String get client_timeout => 'La requête a expiré. Veuillez réessayer';
 
   @override
+  String get client_generic_error =>
+      'Une erreur s\'est produite. Veuillez réessayer';
+
+  @override
   String get general_unknown =>
       'Une erreur inconnue s\'est produite. Veuillez consulter les journaux pour plus d\'informations';
 

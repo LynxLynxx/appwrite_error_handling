@@ -53,7 +53,8 @@ Unsupported languages fall back to English. Only the language code is used, so `
 
 Every style gives you an `AppwriteFailure` with:
 
-- `translation`: the localized message,
+- `userMessage`: the localized message to show in the UI,
+- `translation`: the detailed localized message, for developers ([the difference](#what-to-show-usermessage-or-translation)),
 - `exception`: the original `AppwriteException`,
 - `type`: what went wrong as an `AppwriteErrorType`, to [`switch` on](#reacting-to-a-specific-error),
 - `exceptionType` / `exceptionCode`: shortcuts to its raw type string and HTTP code,
@@ -75,7 +76,7 @@ switch (await handleResult(() => account.get())) {
   case AppwriteSuccess(:final value):
     showUser(value);
   case AppwriteError(:final failure):
-    showError(failure.translation);
+    showError(failure.userMessage);
 }
 ```
 
@@ -99,7 +100,7 @@ try {
   final user = await handleOrThrow(() => account.get());
   showUser(user);
 } on AppwriteFailure catch (failure) {
-  showError(failure.translation);
+  showError(failure.userMessage);
 }
 ```
 
@@ -111,8 +112,51 @@ try {
 try {
   await account.get();
 } catch (e, stackTrace) {
-  showError(resolveFailure(e, stackTrace).translation);
+  showError(resolveFailure(e, stackTrace).userMessage);
 }
+```
+
+### What to show: `userMessage` or `translation`
+
+Most Appwrite errors describe a problem only a developer can fix: `router_domain_not_configured` asks the reader to set `_APP_DOMAIN`. Every failure therefore has two messages:
+
+| | Error an end user can act on | Any other error |
+| --- | --- | --- |
+| `failure.userMessage` | the detailed message | "Something went wrong. Please try again" |
+| `failure.translation` | the detailed message | the detailed message |
+| `failure.isUserFacing` | `true` | `false` |
+
+Show `userMessage` in the UI. Use `translation` for logs, debug screens and internal tools. Both are localized (the generic text in all 16 languages).
+
+"An end user can act on it" is a curated list, [`userFacingTypes`](lib/src/user_facing_types.dart): wrong credentials, sign-up and password rules, email / phone verification, MFA challenges, team invitations, rate limiting, rejected file uploads, and the two [transport failures](#network-errors-and-timeouts). Everything about the project, server, API keys, database schema, functions and so on is not on it, and neither is an unknown error. The list is deliberately short and can grow in any release.
+
+The generic text is read when you call `userMessage`, so it follows a later locale change; `translation` keeps the language the failure was created in.
+
+### Reporting errors
+
+Whatever the user sees, the real error should still reach you. Set `onFailure` once, at startup, and wire it to your crash reporter (this package depends on none):
+
+```dart
+AppwriteErrorHandling.instance.onFailure = (failure) {
+  FirebaseCrashlytics.instance.recordError(
+    failure.cause ?? failure.exception,
+    failure.stackTrace,
+    reason: failure.translation,
+  );
+  // or: Sentry.captureException(failure.cause ?? failure.exception, stackTrace: failure.stackTrace);
+};
+```
+
+- It is called once for every failure created by `handleResult`, `handleOrThrow`, `handleResponse`, `handleVoidResponse` or `resolveFailure`. A failure that passes through unchanged (nested handlers, or an `AppwriteFailure` your request threw itself) is not reported a second time.
+- A callback that throws, or an `async` one whose future fails, is caught and logged; the handler's result is never affected.
+- **Without a callback**, failures go to the `dart:developer` log (name `appwrite_error_handling`, with the error and stack trace), except user-facing ones: a wrong password, a rate limit or a device that is offline writes nothing.
+- **With a callback**, you receive every failure, user-facing or not, and the default log is off. To keep expected errors out of your reports, filter them yourself:
+
+```dart
+AppwriteErrorHandling.instance.onFailure = (failure) {
+  if (failure.isUserFacing) return; // expected errors: nothing to report
+  Sentry.captureException(failure.cause ?? failure.exception, stackTrace: failure.stackTrace);
+};
 ```
 
 ### Network errors and timeouts
@@ -140,7 +184,7 @@ switch (failure.type) {
   case AppwriteErrorType.clientNetworkError || AppwriteErrorType.clientTimeout:
     showRetryButton();
   default:
-    showError(failure.translation);
+    showError(failure.userMessage);
 }
 ```
 
@@ -154,7 +198,6 @@ switch (failure.type) {
 
 Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_handling/issues):
 
-- [#2](https://github.com/LynxLynxx/appwrite_error_handling/issues/2) Separate user-facing errors from developer errors
 - [#4](https://github.com/LynxLynxx/appwrite_error_handling/issues/4) Keep the original error and stack trace
 - [#8](https://github.com/LynxLynxx/appwrite_error_handling/issues/8) Custom message overrides
 - [#11](https://github.com/LynxLynxx/appwrite_error_handling/issues/11) Translation review: native speakers welcome

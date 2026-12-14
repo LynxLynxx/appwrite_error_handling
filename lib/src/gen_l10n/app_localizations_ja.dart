@@ -37,6 +37,9 @@ class AppwriteErrorLocalizationsJa extends AppwriteErrorLocalizations {
   String get client_timeout => 'リクエストがタイムアウトしました。もう一度お試しください';
 
   @override
+  String get client_generic_error => '問題が発生しました。もう一度お試しください';
+
+  @override
   String get general_unknown => '不明なエラーが発生しました。詳細はログを確認してください';
 
   @override

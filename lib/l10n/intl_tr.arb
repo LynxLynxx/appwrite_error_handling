@@ -8,6 +8,7 @@
     "typeError": "Üzgünüz, isteğiniz işlenirken bir hata oluştu. Bir nesne beklenen sınıfa veya modele dönüştürülemedi. Lütfen girdinizi kontrol edip tekrar deneyin",
     "client_network_error": "İnternet bağlantısı yok. Lütfen ağınızı kontrol edip tekrar deneyin",
     "client_timeout": "İstek zaman aşımına uğradı. Lütfen tekrar deneyin",
+    "client_generic_error": "Bir şeyler ters gitti. Lütfen tekrar deneyin",
     "general_unknown": "Bilinmeyen bir hata oluştu. Daha fazla bilgi için lütfen günlükleri kontrol edin",
     "general_mock": "Test için kullanılan sahte denetleyicinin (mock controller) fırlattığı genel hatalar",
     "general_access_forbidden": "Bu API'ye erişim yasak",

@@ -40,6 +40,9 @@ class AppwriteErrorLocalizationsUk extends AppwriteErrorLocalizations {
       'Час очікування запиту вичерпано. Спробуйте ще раз';
 
   @override
+  String get client_generic_error => 'Щось пішло не так. Спробуйте ще раз';
+
+  @override
   String get general_unknown =>
       'Сталася невідома помилка. Додаткову інформацію дивіться в журналах';
 

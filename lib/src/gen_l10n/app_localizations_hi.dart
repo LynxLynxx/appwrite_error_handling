@@ -40,6 +40,9 @@ class AppwriteErrorLocalizationsHi extends AppwriteErrorLocalizations {
       'अनुरोध का समय समाप्त हो गया। कृपया फिर से प्रयास करें';
 
   @override
+  String get client_generic_error => 'कुछ गलत हो गया। कृपया फिर से प्रयास करें';
+
+  @override
   String get general_unknown =>
       'एक अज्ञात त्रुटि हुई है। अधिक जानकारी के लिए कृपया लॉग जांचें';
 

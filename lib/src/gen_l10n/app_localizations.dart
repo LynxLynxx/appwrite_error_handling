@@ -107,6 +107,12 @@ abstract class AppwriteErrorLocalizations {
   /// **'The request timed out. Please try again'**
   String get client_timeout;
 
+  /// No description provided for @client_generic_error.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again'**
+  String get client_generic_error;
+
   /// No description provided for @general_unknown.
   ///
   /// In en, this message translates to:

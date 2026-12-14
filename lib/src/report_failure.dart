@@ -83,7 +83,7 @@ void _logDefault(AppwriteFailure failure) {
     unknownType
         ? 'Unknown AppwriteException type: ${failure.exceptionType} with '
             'message: ${exception.message} and code: ${exception.code}. '
-            'Please report this as issue on github.'
+            'Please report it as an issue on GitHub.'
         : failure.translation,
     error: failure.cause ?? exception,
     stackTrace: failure.stackTrace,

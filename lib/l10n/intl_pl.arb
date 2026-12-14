@@ -18,7 +18,7 @@
     "general_api_disabled": "Żądane API jest wyłączone. Możesz je włączyć w konsoli Appwrite",
     "general_service_disabled": "Żądana usługa jest wyłączona. Usługę można włączyć z poziomu konsoli Appwrite",
     "general_unauthorized_scope": "Bieżący użytkownik lub klucz API nie ma wymaganych zakresów dostępu do żądanego zasobu",
-    "general_rate_limit_exceeded": "Przekroczono limit szybkości dla bieżącego punktu końcowego. Spróbuj ponownie po pewnym czasie",
+    "general_rate_limit_exceeded": "Przekroczono limit żądań dla bieżącego punktu końcowego. Spróbuj ponownie po pewnym czasie",
     "general_resource_locked": "Żądany zasób jest właśnie modyfikowany przez inne żądanie. Spróbuj ponownie za chwilę",
     "general_smtp_disabled": "SMTP jest wyłączone w twojej instancji Appwrite. Dowiedz się więcej o konfigurowaniu SMTP w naszej dokumentacji",
     "general_phone_disabled": "Dostawca telefonu nie jest skonfigurowany. Sprawdź zmienną środowiskową _APP_SMS_PROVIDER swojego serwera Appwrite",

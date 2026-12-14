@@ -79,7 +79,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get general_rate_limit_exceeded =>
-      'Przekroczono limit szybkości dla bieżącego punktu końcowego. Spróbuj ponownie po pewnym czasie';
+      'Przekroczono limit żądań dla bieżącego punktu końcowego. Spróbuj ponownie po pewnym czasie';
 
   @override
   String get general_resource_locked =>

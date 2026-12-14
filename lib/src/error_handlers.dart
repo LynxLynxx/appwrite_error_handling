@@ -1,6 +1,8 @@
 import 'dart:developer';
 
-import 'package:appwrite/appwrite.dart';
+// The barrel pulls in dart:io (via package_info_plus), which breaks WASM.
+// ignore: implementation_imports
+import 'package:appwrite/src/exception.dart';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 

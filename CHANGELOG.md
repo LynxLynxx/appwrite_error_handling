@@ -1,6 +1,7 @@
 ## Unreleased
 * Added `AppwriteResult.fold`, which converts a result to the `Either` / `Result` type of any package (fpdart, either_dart, your own) in one line
 * Deprecated `handleResponse`, `handleVoidResponse`, `EitherX` and `OptionX`: the dartz dependency will be removed in 1.0.0. Use `handleResult(...).fold(Left.new, Right.new)` and `handleResult(...).failureOrNull` instead
+* WASM compatible: `AppwriteException` is now imported from `package:appwrite/src/exception.dart` instead of the SDK barrel, which pulls in `dart:io`
 
 ## 0.1.0
 * Added `handleResult`, returning a sealed `AppwriteResult` (`AppwriteSuccess` / `AppwriteError`) for projects that do not use dartz

@@ -1,4 +1,6 @@
-import 'package:appwrite/appwrite.dart';
+// The barrel pulls in dart:io (via package_info_plus), which breaks WASM.
+// ignore: implementation_imports
+import 'package:appwrite/src/exception.dart';
 import 'package:equatable/equatable.dart';
 
 /// An Appwrite error with a localized, user-presentable [translation].

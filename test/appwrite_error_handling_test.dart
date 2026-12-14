@@ -69,6 +69,31 @@ void main() {
       await tester.pump();
       expect(handling.locale, const Locale('fr'));
     });
+
+    testWidgets('delegate follows a runtime locale change', (tester) async {
+      Widget app(String lang) => Localizations(
+            locale: Locale(lang),
+            delegates: const [
+              AppwriteErrorHandling.delegate,
+              DefaultWidgetsLocalizations.delegate,
+            ],
+            child: const SizedBox(),
+          );
+      String translation() =>
+          resolveFailure(AppwriteException('x', 404, 'user_not_found'))
+              .translation;
+
+      await tester.pumpWidget(app('fr'));
+      await tester.pump();
+      expect(handling.locale, const Locale('fr'));
+      expect(translation(), arb('fr')['user_not_found']);
+
+      await tester.pumpWidget(app('de'));
+      await tester.pump();
+      expect(handling.locale, const Locale('de'));
+      expect(translation(), arb('de')['user_not_found']);
+      expect(arb('de')['user_not_found'], isNot(arb('fr')['user_not_found']));
+    });
   });
 
   group('resolving', () {

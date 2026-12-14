@@ -1,3 +1,6 @@
+## Unreleased
+* WASM compatible: `AppwriteException` is now imported from `package:appwrite/src/exception.dart` instead of the SDK barrel, which pulls in `dart:io`
+
 ## 0.1.0
 * Added `handleResult`, returning a sealed `AppwriteResult` (`AppwriteSuccess` / `AppwriteError`) for projects that do not use dartz
 * Added `handleOrThrow`, which throws a localized `AppwriteFailure`, and `resolveFailure` for your own `catch` blocks

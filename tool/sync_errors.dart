@@ -13,6 +13,7 @@ import 'src/clean_description.dart';
 
 const _arbDir = 'lib/l10n';
 const _template = '$_arbDir/intl_en.arb';
+const _timeout = Duration(seconds: 30);
 
 /// ARB keys that are not in the upstream list on purpose: the two non-type
 /// keys, and types that upstream removed but older servers still send. Add a
@@ -35,6 +36,10 @@ Future<void> main(List<String> args) async {
   }
   final ref = refs.isEmpty ? 'main' : refs.single;
   if (!RegExp(r'^[\w.\-/]+$').hasMatch(ref)) _fail('Invalid ref "$ref".');
+
+  if (!File(_template).existsSync()) {
+    _fail('$_template not found. Run this from the repository root.');
+  }
 
   final Map<String, String> upstream;
   try {
@@ -108,25 +113,42 @@ Future<void> main(List<String> args) async {
 }
 
 /// Maps each error type (lowercase) to its cleaned English description.
-/// Throws a [FormatException] on anything it cannot read, so that an upstream
-/// format change is never mistaken for removed error types.
+///
+/// Throws a [FormatException] on anything it cannot read. The entries it
+/// understands are counted against three independent counts of what the file
+/// contains, so an entry written in another style stops the script instead of
+/// being skipped or reported as removed.
 Map<String, String> parseErrors({
   required String exceptionPhp,
   required String errorsPhp,
 }) {
-  final types = {
-    for (final m in RegExp(r"const (?:string )?([A-Z0-9_]+)\s*=\s*'([^']+)'")
+  // Constant name -> PHP expression. Whether it is a plain string literal is
+  // checked when the constant is used: `'a_' . 'b'` must not become `a_`.
+  final constants = {
+    for (final m in RegExp(r'const\s+(?:string\s+)?([A-Z0-9_]+)\s*=\s*([^;]*);')
         .allMatches(exceptionPhp))
-      m[1]!: m[2]!
+      m[1]!: m[2]!.trim()
   };
+  final typeLiteral = RegExp(r"^'([^'\\]+)'$");
+
   final blocks = RegExp(
-    r"'name'\s*=>\s*Exception::([A-Z0-9_]+),\s*'description'\s*=>\s*(.*?),\s*'code'",
+    r"Exception::([A-Z0-9_]+)\s*=>\s*\[\s*'name'\s*=>\s*Exception::\1,"
+    r"\s*'description'\s*=>\s*(.*?),\s*'code'",
     dotAll: true,
   ).allMatches(errorsPhp).toList();
-  final expected = "'name' => Exception::".allMatches(errorsPhp).length;
-  if (blocks.isEmpty || blocks.length != expected) {
+  final counts = {
+    // Any top-level line of the returned array that is not a comment or a
+    // closing bracket, whatever the entry looks like.
+    'top-level entries':
+        RegExp(r'^ {4}[^\s/*\]]', multiLine: true).allMatches(errorsPhp).length,
+    'description keys':
+        RegExp(r"""['"]description['"]\s*=>""").allMatches(errorsPhp).length,
+    'Exception:: array keys':
+        RegExp(r'Exception::[A-Z0-9_]+\s*=>\s*\[').allMatches(errorsPhp).length,
+  };
+  if (blocks.isEmpty || counts.values.any((c) => c != blocks.length)) {
     throw FormatException(
-        'Parsed ${blocks.length} of $expected entries in errors.php.');
+        'errors.php: understood ${blocks.length} entries, but found $counts.');
   }
 
   final literal = RegExp(
@@ -135,9 +157,11 @@ Map<String, String> parseErrors({
   );
   final result = <String, String>{};
   for (final block in blocks) {
-    final type = types[block[1]];
+    final name = block[1]!;
+    final type = typeLiteral.firstMatch(constants[name] ?? '')?[1];
     if (type == null) {
-      throw FormatException('Exception::${block[1]} has no string value.');
+      throw FormatException('Exception::$name is not a plain string constant: '
+          '${constants[name] ?? 'not found in Exception.php'}');
     }
     final m = literal.firstMatch(block[2]!
         .trim()
@@ -148,22 +172,31 @@ Map<String, String> parseErrors({
       throw FormatException(
           'Description of $type is not a string literal: ${block[2]}');
     }
-    result[type.toLowerCase()] = cleanDescription(
+    final description = cleanDescription(
         (m[1] ?? m[2]!).replaceAll(r"\'", "'").replaceAll(r'\"', '"'));
+    if (description.isEmpty) {
+      throw FormatException('Description of $type is empty.');
+    }
+    if (result.containsKey(type.toLowerCase())) {
+      throw FormatException('Error type $type is defined twice.');
+    }
+    result[type.toLowerCase()] = description;
   }
   return result;
 }
 
 Future<String> _download(String url) async {
-  final client = HttpClient();
+  final client = HttpClient()..connectionTimeout = _timeout;
   try {
-    final response = await (await client.getUrl(Uri.parse(url))).close();
-    if (response.statusCode != HttpStatus.ok) {
-      throw HttpException('HTTP ${response.statusCode}', uri: Uri.parse(url));
-    }
-    return await utf8.decodeStream(response);
+    return await Future(() async {
+      final response = await (await client.getUrl(Uri.parse(url))).close();
+      if (response.statusCode != HttpStatus.ok) {
+        throw HttpException('HTTP ${response.statusCode}', uri: Uri.parse(url));
+      }
+      return utf8.decodeStream(response);
+    }).timeout(_timeout);
   } finally {
-    client.close();
+    client.close(force: true);
   }
 }
 

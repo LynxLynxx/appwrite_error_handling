@@ -40,10 +40,20 @@ class AppwriteFailure extends Equatable implements Exception {
   /// The HTTP status code of the error, if any.
   int? get exceptionCode => exception.code;
 
-  /// Whether the request never got an answer from the server: no connection
-  /// (`SocketException`, `ClientException`, `HandshakeException`) or a
-  /// timeout (`TimeoutException`). True for both, so it is the one check for
-  /// "offer a retry". Does not depend on the language of [translation].
+  /// Whether the request failed in transport instead of with a server
+  /// error. True for both kinds:
+  ///
+  /// - connectivity: the server could not be reached, or the connection
+  ///   dropped while sending the request or reading the response
+  ///   (`SocketException`, `http.ClientException`);
+  /// - timeout: any `TimeoutException`, including one from your own
+  ///   `.timeout()` on the request, and socket-level timeouts.
+  ///
+  /// False for server errors, for TLS / certificate failures
+  /// (`HandshakeException`) and for the `ClientException`s of a redirect
+  /// loop or a closed client. On web a CORS rejection is indistinguishable
+  /// from a lost connection and is true as well.
+  /// Does not depend on the language of [translation].
   bool get isNetworkError => clientErrorType(exception, cause) != null;
 
   @override

@@ -193,6 +193,11 @@ void main() {
     final timeout =
         TimeoutException('Future not completed', const Duration(seconds: 5));
 
+    const wrongVersion = HandshakeException(
+      'Handshake error in client',
+      OSError('\n\tWRONG_VERSION_NUMBER(tls_record.cc:127)'),
+    );
+
     void expectKind(Object error, String key) {
       final failure = resolveFailure(error);
       expect(failure.translation, en[key], reason: '$error');
@@ -202,10 +207,6 @@ void main() {
 
     test('raw transport errors', () async {
       expectKind(lookup, 'client_network_error');
-      expectKind(
-        const HandshakeException('Handshake error in client'),
-        'client_network_error',
-      );
       expectKind(timeout, 'client_timeout');
       expectKind(TimeoutException(null), 'client_timeout');
       expectKind(_QuietTimeout(), 'client_timeout');
@@ -221,7 +222,6 @@ void main() {
       // As thrown by the SDK: AppwriteException(e.toString()).
       for (final message in [
         '$lookup',
-        '${const HandshakeException('Handshake error in client')}',
         // http's IOClient (1.x, then 0.13) and BrowserClient (old, then new).
         'ClientException with $lookup, uri=$uri',
         "ClientException: Failed host lookup: 'cloud.appwrite.io', uri=$uri",
@@ -269,9 +269,30 @@ void main() {
         AppwriteException('Invalid endpoint URL: connection'),
         AppwriteException(),
         StateError('Connection refused'),
+        // TLS and certificate failures; http passes them on bare.
+        wrongVersion,
+        AppwriteException('$wrongVersion'),
+        AppwriteException(
+          'HandshakeException: Handshake error in client (OS Error: '
+          'CERTIFICATE_VERIFY_FAILED: self signed '
+          'certificate(handshake.cc:393))',
+        ),
+        // Server and app bugs that http reports as a ClientException.
+        AppwriteException('ClientException: Redirect loop detected, uri=$uri'),
+        AppwriteException('ClientException: Redirect limit exceeded, uri=$uri'),
+        AppwriteException(
+          'ClientException: HTTP request failed. Client is already closed., '
+          'uri=$uri',
+        ),
       ]) {
         expectKind(error, 'general_unknown');
       }
+      expect(resolveFailure(wrongVersion).cause, same(wrongVersion));
+      expect(
+        '$wrongVersion',
+        'HandshakeException: Handshake error in client (OS Error: \n'
+            '\tWRONG_VERSION_NUMBER(tls_record.cc:127))',
+      );
     });
   });
 

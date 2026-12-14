@@ -132,3 +132,18 @@ Messages live in `lib/l10n/intl_<lang>.arb`; `intl_en.arb` is the template. Afte
 ```sh
 dart run tool/generate_resolver.dart
 ```
+
+### Syncing with the Appwrite error list
+
+The English template comes from the Appwrite server sources (`app/config/errors.php` and `src/Appwrite/Extend/Exception.php`). `tool/sync_errors.dart` repeats that import:
+
+```sh
+dart run tool/sync_errors.dart --check   # list new, changed and removed types; exit code 1 if there are any
+dart run tool/sync_errors.dart           # update lib/l10n/intl_en.arb
+```
+
+Both read Appwrite's `main` branch; add a tag or branch name as an argument to read another one. The script stops with an error (exit code 2) when it finds anything in `errors.php` that it cannot read, and names that part. This also happens for some older tags that contain a malformed entry, for example `1.6.0`. The script also lists the keys each language file is missing. After an update, translate those keys and regenerate as above.
+
+Types that Appwrite removed stay in the ARB files, because older servers still send them. To acknowledge a removal, add the key to `_keep` in `tool/sync_errors.dart`.
+
+A weekly workflow (`.github/workflows/upstream-errors.yaml`) runs the check and opens or updates an issue when the list has changed.

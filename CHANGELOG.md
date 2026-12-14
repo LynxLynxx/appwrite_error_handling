@@ -5,6 +5,7 @@
 * The generated code no longer references the deprecated `GlobalMaterialLocalizations` / `GlobalCupertinoLocalizations` from `flutter_localizations`
 * **Breaking:** removed the `flutter_localizations` dependency. Apps that import `package:flutter_localizations` (or relied on it being present) without declaring it must now add it, or `material_ui` / `cupertino_ui`, to their own `pubspec.yaml`
 * **Breaking:** removed the unused `AppwriteErrorLocalizations.localizationsDelegates` list. Use `AppwriteErrorHandling.delegate` and add the Material / Cupertino delegates in your app, as in the example
+* Added `tool/sync_errors.dart`, which compares or updates the English messages against the Appwrite server error list, and a weekly workflow that opens an issue when the list changes
 
 ## 0.1.0
 * Added `handleResult`, returning a sealed `AppwriteResult` (`AppwriteSuccess` / `AppwriteError`) for projects that do not use dartz

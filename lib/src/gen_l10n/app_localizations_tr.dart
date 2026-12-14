@@ -976,7 +976,7 @@ class AppwriteErrorLocalizationsTr extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'Alan adı başka bir proje tarafından zaten kullanılıyor. Alan adını talep etmek için değeri proje kimliğiniz olan bir _appwrite. TXT kaydı ekleyin';
+      'Alan adı başka bir proje tarafından zaten kullanılıyor. Alan adını talep etmek için değeri proje kimliğiniz olan bir _appwrite.<domain> TXT kaydı ekleyin';
 
   @override
   String get rule_verification_failed =>

@@ -255,7 +255,7 @@
     "rule_resource_not_found": "No se pudo encontrar el recurso. Por favor, verifica si el resourceId y el resourceType son correctos, o si el recurso realmente existe",
     "rule_not_found": "No se pudo encontrar la regla con el ID solicitado. Por favor, verifica si el ID proporcionado es correcto o si la regla realmente existe",
     "rule_already_exists": "El dominio ya está siendo usado. Por favor, inténtalo de nuevo con un dominio diferente",
-    "rule_claim_required": "El dominio ya lo usa otro proyecto. Añade un registro TXT _appwrite. con el ID de tu proyecto como valor para reclamar el dominio",
+    "rule_claim_required": "El dominio ya lo usa otro proyecto. Añade un registro TXT _appwrite.<domain> con el ID de tu proyecto como valor para reclamar el dominio",
     "rule_verification_failed": "La verificación del dominio falló. Por favor, verifica si tus registros DNS son correctos e inténtalo de nuevo",
     "project_smtp_config_invalid": "La configuración SMTP proporcionada es inválida. Por favor, revisa los valores configurados e inténtalo de nuevo",
     "project_template_default_deletion": "No puedes eliminar la plantilla por defecto. Si estás intentando restablecer los cambios de tu plantilla, puedes ignorar este error ya que ya ha sido restablecida",

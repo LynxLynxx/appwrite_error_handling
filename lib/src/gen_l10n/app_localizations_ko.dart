@@ -889,7 +889,7 @@ class AppwriteErrorLocalizationsKo extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      '다른 프로젝트에서 이미 사용 중인 도메인입니다. 도메인을 소유하려면 프로젝트 ID를 값으로 하는 TXT 레코드 _appwrite.를 추가하세요';
+      '다른 프로젝트에서 이미 사용 중인 도메인입니다. 도메인을 소유하려면 프로젝트 ID를 값으로 하는 TXT 레코드 _appwrite.<domain>을 추가하세요';
 
   @override
   String get rule_verification_failed =>

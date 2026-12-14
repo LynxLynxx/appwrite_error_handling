@@ -972,7 +972,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'النطاق مستخدم بالفعل في مشروع آخر. أضف سجل TXT باسم _appwrite. وقيمته معرّف مشروعك للمطالبة بالنطاق';
+      'النطاق مستخدم بالفعل في مشروع آخر. أضف سجل TXT باسم _appwrite.<domain> وقيمته معرّف مشروعك للمطالبة بالنطاق';
 
   @override
   String get rule_verification_failed =>

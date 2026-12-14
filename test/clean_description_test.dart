@@ -13,11 +13,22 @@ void main() {
       expect(cleanDescription('Not found. Try again.'), 'Not found. Try again');
     });
 
-    test('strips HTML tags', () {
+    test('strips HTML anchors', () {
       expect(
         cleanDescription('You can <a href="/docs/smtp">learn more</a> here.'),
         'You can learn more here',
       );
+      expect(cleanDescription('<a>x</a >'), 'x');
+    });
+
+    test('keeps other angle-bracket text', () {
+      for (final text in [
+        'Add a TXT record _appwrite.<domain> with your project ID',
+        'a < b > c',
+        '<abbr> <a-b> <a.b>',
+      ]) {
+        expect(cleanDescription(text), text);
+      }
     });
 
     test("removes ' %s' placeholders", () {

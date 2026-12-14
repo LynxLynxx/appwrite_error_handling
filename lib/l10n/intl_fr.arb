@@ -255,7 +255,7 @@
     "rule_resource_not_found": "La ressource n'a pas été trouvée. Veuillez vérifier si le resourceId et le resourceType sont corrects, ou si la ressource existe réellement",
     "rule_not_found": "La règle avec l'ID demandé n'a pas été trouvée. Veuillez vérifier si l'ID fourni est correct ou si la règle existe réellement",
     "rule_already_exists": "Le domaine est déjà utilisé. Veuillez réessayer avec un domaine différent",
-    "rule_claim_required": "Le domaine est déjà utilisé par un autre projet. Ajoutez un enregistrement TXT _appwrite. avec l'ID de votre projet comme valeur pour revendiquer le domaine",
+    "rule_claim_required": "Le domaine est déjà utilisé par un autre projet. Ajoutez un enregistrement TXT _appwrite.<domain> avec l'ID de votre projet comme valeur pour revendiquer le domaine",
     "rule_verification_failed": "La vérification du domaine a échoué. Veuillez vérifier si vos enregistrements DNS sont corrects et réessayer",
     "project_smtp_config_invalid": "La configuration SMTP fournie est invalide. Veuillez vérifier les valeurs configurées et réessayer",
     "project_template_default_deletion": "Vous ne pouvez pas supprimer le modèle par défaut. Si vous essayez de réinitialiser les modifications de votre modèle, vous pouvez ignorer cette erreur car elle a déjà été réinitialisée",

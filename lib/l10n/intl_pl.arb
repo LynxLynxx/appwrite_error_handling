@@ -255,7 +255,7 @@
     "rule_resource_not_found": "Nie można znaleźć zasobu. Sprawdź, czy resourceId i resourceType są poprawne lub czy zasób rzeczywiście istnieje",
     "rule_not_found": "Nie można znaleźć reguły o żądanym ID. Sprawdź, czy podane ID jest poprawne lub czy reguła rzeczywiście istnieje",
     "rule_already_exists": "Domena jest już używana. Spróbuj ponownie z inną domeną",
-    "rule_claim_required": "Domena jest już używana przez inny projekt. Aby ją przejąć, dodaj rekord TXT _appwrite. z ID projektu jako wartością",
+    "rule_claim_required": "Domena jest już używana przez inny projekt. Aby ją przejąć, dodaj rekord TXT _appwrite.<domain> z ID projektu jako wartością",
     "rule_verification_failed": "Weryfikacja domeny nie powiodła się. Sprawdź, czy Twoje wpisy DNS są poprawne i spróbuj ponownie",
     "project_smtp_config_invalid": "Podana konfiguracja SMTP jest nieprawidłowa. Sprawdź skonfigurowane wartości i spróbuj ponownie",
     "project_template_default_deletion": "Nie możesz usunąć domyślnego szablonu. Jeśli próbujesz zresetować zmiany w szablonie, możesz zignorować ten błąd, ponieważ został już zresetowany",

@@ -1018,7 +1018,7 @@ class AppwriteErrorLocalizationsDe extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'Die Domain wird bereits von einem anderen Projekt verwendet. Füge einen TXT-Eintrag _appwrite. mit deiner Projekt-ID als Wert hinzu, um die Domain zu beanspruchen';
+      'Die Domain wird bereits von einem anderen Projekt verwendet. Füge einen TXT-Eintrag _appwrite.<domain> mit deiner Projekt-ID als Wert hinzu, um die Domain zu beanspruchen';
 
   @override
   String get rule_verification_failed =>

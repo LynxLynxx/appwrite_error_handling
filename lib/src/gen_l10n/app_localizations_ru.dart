@@ -983,7 +983,7 @@ class AppwriteErrorLocalizationsRu extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'Домен уже используется другим проектом. Чтобы закрепить домен за собой, добавьте TXT-запись _appwrite. со значением, равным ID вашего проекта';
+      'Домен уже используется другим проектом. Чтобы закрепить домен за собой, добавьте TXT-запись _appwrite.<domain> со значением, равным ID вашего проекта';
 
   @override
   String get rule_verification_failed =>

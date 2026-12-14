@@ -973,7 +973,7 @@ class AppwriteErrorLocalizationsHi extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'डोमेन पहले से किसी अन्य प्रोजेक्ट द्वारा उपयोग में है। डोमेन क्लेम करने के लिए अपनी प्रोजेक्ट ID को वैल्यू बनाकर TXT रिकॉर्ड _appwrite. जोड़ें';
+      'डोमेन पहले से किसी अन्य प्रोजेक्ट द्वारा उपयोग में है। डोमेन क्लेम करने के लिए अपनी प्रोजेक्ट ID को वैल्यू बनाकर TXT रिकॉर्ड _appwrite.<domain> जोड़ें';
 
   @override
   String get rule_verification_failed =>

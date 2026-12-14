@@ -980,7 +980,7 @@ class AppwriteErrorLocalizationsBn extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'ডোমেইনটি ইতিমধ্যে অন্য একটি প্রকল্পে ব্যবহৃত হচ্ছে। ডোমেইনের দাবি করতে আপনার প্রকল্পের ID মান হিসেবে দিয়ে _appwrite. নামে একটি TXT রেকর্ড যোগ করুন';
+      'ডোমেইনটি ইতিমধ্যে অন্য একটি প্রকল্পে ব্যবহৃত হচ্ছে। ডোমেইনের দাবি করতে আপনার প্রকল্পের ID মান হিসেবে দিয়ে _appwrite.<domain> নামে একটি TXT রেকর্ড যোগ করুন';
 
   @override
   String get rule_verification_failed =>

@@ -255,7 +255,7 @@
     "rule_resource_not_found": "Resource could not be found. Please check if the resourceId and resourceType are correct, or if the resource actually exists",
     "rule_not_found": "Rule with the requested ID could not be found. Please check if the ID provided is correct or if the rule actually exists",
     "rule_already_exists": "Domain is already used. Please try again with a different domain",
-    "rule_claim_required": "Domain is already used by another project. Add a TXT record _appwrite. with your project ID as the value, to claim the domain",
+    "rule_claim_required": "Domain is already used by another project. Add a TXT record _appwrite.<domain> with your project ID as the value, to claim the domain",
     "rule_verification_failed": "Domain verification failed. Please check if your DNS records are correct and try again",
     "project_smtp_config_invalid": "Provided SMTP config is invalid. Please check the configured values and try again",
     "project_template_default_deletion": "You can't delete default template. If you are trying to reset your template changes, you can ignore this error as it's already been reset",

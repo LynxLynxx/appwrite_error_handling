@@ -255,7 +255,7 @@
     "rule_resource_not_found": "Kaynak bulunamadı. Lütfen resourceId ve resourceType değerlerinin doğru olup olmadığını veya kaynağın gerçekten var olup olmadığını kontrol edin",
     "rule_not_found": "İstenen kimliğe sahip kural bulunamadı. Lütfen sağlanan kimliğin doğru olup olmadığını veya kuralın gerçekten var olup olmadığını kontrol edin",
     "rule_already_exists": "Alan adı zaten kullanılıyor. Lütfen farklı bir alan adıyla tekrar deneyin",
-    "rule_claim_required": "Alan adı başka bir proje tarafından zaten kullanılıyor. Alan adını talep etmek için değeri proje kimliğiniz olan bir _appwrite. TXT kaydı ekleyin",
+    "rule_claim_required": "Alan adı başka bir proje tarafından zaten kullanılıyor. Alan adını talep etmek için değeri proje kimliğiniz olan bir _appwrite.<domain> TXT kaydı ekleyin",
     "rule_verification_failed": "Alan adı doğrulaması başarısız oldu. Lütfen DNS kayıtlarınızın doğru olup olmadığını kontrol edip tekrar deneyin",
     "project_smtp_config_invalid": "Sağlanan SMTP yapılandırması geçersiz. Lütfen yapılandırılan değerleri kontrol edip tekrar deneyin",
     "project_template_default_deletion": "Varsayılan şablon silinemez. Şablon değişikliklerinizi sıfırlamaya çalışıyorsanız, zaten sıfırlandığı için bu hatayı yok sayabilirsiniz",

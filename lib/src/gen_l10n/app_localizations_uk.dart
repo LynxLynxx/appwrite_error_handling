@@ -994,7 +994,7 @@ class AppwriteErrorLocalizationsUk extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'Домен уже використовується іншим проєктом. Щоб заявити права на домен, додайте TXT-запис _appwrite. зі значенням, що дорівнює ідентифікатору вашого проєкту';
+      'Домен уже використовується іншим проєктом. Щоб заявити права на домен, додайте TXT-запис _appwrite.<domain> зі значенням, що дорівнює ідентифікатору вашого проєкту';
 
   @override
   String get rule_verification_failed =>

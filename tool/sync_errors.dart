@@ -29,6 +29,10 @@ const _keep = {
 Future<void> main(List<String> args) async {
   final check = args.contains('--check');
   final refs = args.where((a) => !a.startsWith('--')).toList();
+  if (refs.length > 1 ||
+      args.any((a) => a.startsWith('--') && a != '--check')) {
+    _fail('Usage: dart run tool/sync_errors.dart [--check] [ref]');
+  }
   final ref = refs.isEmpty ? 'main' : refs.single;
   if (!RegExp(r'^[\w.\-/]+$').hasMatch(ref)) _fail('Invalid ref "$ref".');
 

@@ -79,11 +79,12 @@ jobs:
           cache: true
       # very_good_analysis needs a newer Dart, and on 3.24 pub get fails on an
       # l10n.yaml without `flutter: generate: true` (the localizations are
-      # committed). Neither reaches apps that depend on the package. Changed
-      # here, never committed.
+      # committed). The example needs Dart 3.10, and 3.24's pub get reads
+      # example/.dart_tool even with --no-example. None of it reaches apps
+      # that depend on the package. Changed here, never committed.
       - name: Drop dev-only setup that needs a newer SDK
         run: |
           sed -i '/very_good_analysis/d' pubspec.yaml
-          rm analysis_options.yaml l10n.yaml
-      - run: flutter pub get --no-example
+          rm -r analysis_options.yaml l10n.yaml example
+      - run: flutter pub get
       - run: flutter test

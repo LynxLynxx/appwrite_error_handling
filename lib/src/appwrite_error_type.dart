@@ -3,18 +3,29 @@
 
 /// The kind of an `AppwriteFailure`: every Appwrite server error type this
 /// package knows, the two client-side kinds [clientNetworkError] and
-/// [clientTimeout] (the request failed in transport, there is no server
-/// error), and [unknown].
+/// [clientTimeout], and [unknown].
 ///
 /// A value is named after its wire type in camelCase: `user_not_found` is
 /// [userNotFound]. [value] holds the wire type in lower case.
 ///
-/// New values arrive when the Appwrite error list is synced, so give a
-/// `switch` over this enum a default case.
+/// The client-side kinds are not Appwrite types: the request failed in
+/// transport and there is no server error. `AppwriteFailure.type` is one of
+/// them exactly when `AppwriteFailure.isNetworkError` is true; a server
+/// error is never reported as one, whatever its type string.
+///
+/// Stability:
+///
+/// - Persist and compare [value] (or the enum value itself), never `index`:
+///   the order of the values can change between releases.
+/// - New values are added in minor releases, when Appwrite adds error
+///   types. That is not treated as a breaking change, so every `switch`
+///   over this enum needs a `default` case.
 enum AppwriteErrorType {
   /// No type, or one this package does not know (for example from a newer
-  /// server). Not the server type `general_unknown`, which is
-  /// [generalUnknown]. Its [value] is empty.
+  /// server): the cases in which the message falls back to the generic
+  /// text. Also what a `TypeError` and any other non-Appwrite error that is
+  /// not a transport failure gives. Not the server type `general_unknown`,
+  /// which is [generalUnknown]. Its [value] is empty.
   unknown(''),
 
   /// `general_query_limit_exceeded`
@@ -1998,7 +2009,9 @@ enum AppwriteErrorType {
   const AppwriteErrorType(this.value);
 
   /// The value whose [value] is [type], ignoring case; [unknown] for null,
-  /// an empty string or anything else.
+  /// an empty string or anything else. A plain lookup: unlike
+  /// `AppwriteFailure.type`, it returns the client-side kinds for their
+  /// strings.
   factory AppwriteErrorType.fromValue(String? type) =>
       _byValue[type?.toLowerCase()] ?? unknown;
 

@@ -42,12 +42,20 @@ class AppwriteFailure extends Equatable implements Exception {
   /// exception's type, ignoring case:
   ///
   /// - [AppwriteErrorType.clientNetworkError] or
-  ///   [AppwriteErrorType.clientTimeout] when [isNetworkError] is true;
+  ///   [AppwriteErrorType.clientTimeout] exactly when [isNetworkError] is
+  ///   true, never for a server error;
   /// - [AppwriteErrorType.unknown] when there is no type, or it is one this
   ///   package does not know. [exceptionType] still has the raw string.
-  AppwriteErrorType get type => AppwriteErrorType.fromValue(
-        clientErrorType(exception, cause) ?? exception.type,
-      );
+  AppwriteErrorType get type {
+    final clientError = clientErrorType(exception, cause);
+    if (clientError != null) return AppwriteErrorType.fromValue(clientError);
+    final type = AppwriteErrorType.fromValue(exception.type);
+    // A client kind only ever comes from the classifier above.
+    return type == AppwriteErrorType.clientNetworkError ||
+            type == AppwriteErrorType.clientTimeout
+        ? AppwriteErrorType.unknown
+        : type;
+  }
 
   /// The HTTP status code of the error, if any.
   int? get exceptionCode => exception.code;

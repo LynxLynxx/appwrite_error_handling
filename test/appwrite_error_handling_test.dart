@@ -185,10 +185,13 @@ void main() {
     AppwriteErrorType typeOf(String? type) =>
         AppwriteFailure('t', AppwriteException('x', 400, type)).type;
 
+    // Values, but never the type of a server error.
+    const clientKinds = {'client_network_error', 'client_timeout'};
+
     test('every Appwrite type in the template ARB has a value', () {
       final types = en.keys.toSet().difference(notTypes);
       expect(types, hasLength(en.length - 2));
-      for (final key in types) {
+      for (final key in types.difference(clientKinds)) {
         final type = typeOf(key);
         expect(type, isNot(AppwriteErrorType.unknown), reason: key);
         expect(type.value, key.toLowerCase(), reason: key);
@@ -200,6 +203,15 @@ void main() {
         {'', for (final key in types) key.toLowerCase()},
       );
       expect(AppwriteErrorType.values, hasLength(types.length + 1));
+    });
+
+    test('a client kind never comes from a server type string', () {
+      for (final key in clientKinds) {
+        for (final type in [key, key.toUpperCase()]) {
+          expect(typeOf(type), AppwriteErrorType.unknown, reason: type);
+          expect(AppwriteErrorType.fromValue(type).value, key);
+        }
+      }
     });
 
     test('names are the camelCase wire type', () {
@@ -346,6 +358,58 @@ void main() {
         arb('pl')['client_network_error'],
       );
       expect(resolveFailure(timeout).translation, arb('pl')['client_timeout']);
+    });
+
+    test('isNetworkError is true exactly when type is a client kind', () {
+      const clientKinds = {
+        AppwriteErrorType.clientNetworkError,
+        AppwriteErrorType.clientTimeout,
+      };
+      final network = <Object>[
+        lookup,
+        timeout,
+        osTimeout,
+        _QuietTimeout(),
+        AppwriteException('$lookup'),
+        AppwriteException('$timeout'),
+        AppwriteException('ClientException with $osTimeout, uri=$uri'),
+        AppwriteException('ClientException: Failed to fetch, uri=$uri'),
+      ];
+      final notNetwork = <Object>[
+        wrongVersion,
+        AppwriteException('$wrongVersion'),
+        AppwriteException('ClientException: Redirect loop detected, uri=$uri'),
+        AppwriteException('ClientException: Redirect limit exceeded, uri=$uri'),
+        AppwriteException(
+          'ClientException: HTTP request failed. Client is already closed., '
+          'uri=$uri',
+        ),
+        StateError('x'),
+        AppwriteException(),
+        AppwriteException('x', 404, 'user_not_found'),
+        AppwriteException('$lookup', 500, 'general_server_error'),
+        AppwriteException('$lookup', 502, ''),
+        // Typed, so from a server: never a client kind.
+        AppwriteException('x', 400, 'client_network_error'),
+        AppwriteException('x', 400, 'client_timeout'),
+        AppwriteException('x', 400, 'CLIENT_TIMEOUT'),
+        AppwriteException('$lookup', null, 'client_network_error'),
+        AppwriteException('$timeout', null, 'Client_Timeout'),
+      ];
+      for (final error in [...network, ...notNetwork]) {
+        final failure = resolveFailure(error);
+        final expected = network.contains(error);
+        expect(failure.isNetworkError, expected, reason: '$error');
+        expect(clientKinds.contains(failure.type), expected, reason: '$error');
+      }
+      // A failure built by hand, with only a cause, follows the same rule.
+      final byCause = AppwriteFailure(
+        't',
+        AppwriteException('x', 400, 'user_not_found'),
+        cause: timeout,
+      );
+      expect(byCause.isNetworkError, isTrue);
+      expect(byCause.type, AppwriteErrorType.clientTimeout);
     });
 
     test('server errors and near misses are not network errors', () {

@@ -145,9 +145,10 @@ switch (failure.type) {
 ```
 
 - `clientNetworkError` and `clientTimeout` are not Appwrite types: they are the two [transport failures](#network-errors-and-timeouts) above.
-- A type this package does not know (for example from a newer server), or no type at all, is `AppwriteErrorType.unknown`. `failure.exceptionType` still has the raw string. `unknown` is not the server type `general_unknown`, which is `generalUnknown`.
-- Keep the `default` case: values are added when the Appwrite error list is synced.
-- `type.value` is the type as Appwrite sends it, in lower case (`user_invalid_credentials`); `AppwriteErrorType.fromValue(string)` goes the other way.
+  `failure.type` is one of them exactly when `failure.isNetworkError` is true; a server error is never reported as one.
+- A type this package does not know (for example from a newer server), or no type at all, is `AppwriteErrorType.unknown`: the cases in which the message falls back to the generic text. A `TypeError`, and any other non-Appwrite error that is not a transport failure, is `unknown` too. `failure.exceptionType` still has the raw string. `unknown` is not the server type `general_unknown`, which is `generalUnknown`.
+- Every `switch` needs a `default` case: new values are added in minor releases, when Appwrite adds error types, and that is not treated as a breaking change.
+- `type.value` is the type as Appwrite sends it, in lower case (`user_invalid_credentials`); `AppwriteErrorType.fromValue(string)` goes the other way. Persist and compare `value` (or the enum value itself), never `index`: the order of the values can change between releases.
 
 ## Roadmap
 

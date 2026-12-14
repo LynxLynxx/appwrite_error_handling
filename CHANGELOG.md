@@ -1,3 +1,10 @@
+## 0.1.1
+* The example shows `failure.userMessage` instead of `translation`, as the README recommends
+* Polish: `general_rate_limit_exceeded` now says "limit żądań" instead of "limit szybkości"
+* Fixed the wording of the "Unknown AppwriteException type" log hint
+* README: the problem and a before / after at the top, network, TLS and `unknown` details moved to the end, a note that the handlers also catch programming errors; new package description
+* CI: tests on Flutter 3.24 (the lowest supported version) and runs weekly against the newest allowed dependencies
+
 ## 0.1.0
 Known issue: in Arabic, `_appwrite.<domain>` in the `rule_claim_required` message can display scrambled in right-to-left text ([#23](https://github.com/LynxLynxx/appwrite_error_handling/issues/23)).
 

@@ -46,7 +46,7 @@ class _HomePageState extends State<HomePage> {
   // 1. fold: also the one-line bridge to the Either of dartz, fpdart, ...
   Future<void> _either() async {
     final result = await handleResult(account.get);
-    setState(() => text = result.fold((f) => f.translation, (u) => u.name));
+    setState(() => text = result.fold((f) => f.userMessage, (u) => u.name));
   }
 
   // 2. Result + pattern matching
@@ -55,7 +55,7 @@ class _HomePageState extends State<HomePage> {
     setState(() {
       text = switch (result) {
         AppwriteSuccess(:final value) => value.name,
-        AppwriteError(:final failure) => failure.translation,
+        AppwriteError(:final failure) => failure.userMessage,
       };
     });
   }
@@ -66,7 +66,7 @@ class _HomePageState extends State<HomePage> {
       final user = await handleOrThrow(account.get);
       setState(() => text = user.name);
     } on AppwriteFailure catch (failure) {
-      setState(() => text = failure.translation);
+      setState(() => text = failure.userMessage);
     }
   }
 

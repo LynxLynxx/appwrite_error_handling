@@ -5,14 +5,27 @@
 [![CI](https://github.com/LynxLynxx/appwrite_error_handling/actions/workflows/ci.yaml/badge.svg)](https://github.com/LynxLynxx/appwrite_error_handling/actions/workflows/ci.yaml)
 [![license](https://img.shields.io/github/license/LynxLynxx/appwrite_error_handling)](LICENSE)
 
-Turns errors from the [Appwrite](https://appwrite.io/) SDK into localized, user-presentable messages. Wrap a request once and get the result in the style your project uses: a sealed `AppwriteResult`, the `Either` of any package, or a plain `try` / `catch`.
+Appwrite errors are written for developers: a code such as `user_invalid_credentials` and an English message that may talk about API keys and scopes. This package turns them into short messages in your user's language, shows a generic one for errors only a developer can fix, and passes the real error to your logs or crash reporter.
+
+| Appwrite throws | Your user sees (`failure.userMessage`, Polish app) |
+| --- | --- |
+| `user_invalid_credentials` | Nieprawidłowe poświadczenia. Sprawdź poprawność adresu e-mail i hasła |
+| `general_unauthorized_scope` (a bug or a setup problem) | Coś poszło nie tak. Spróbuj ponownie |
+| no connection (`SocketException`) | Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie |
+
+```dart
+final result = await handleResult(() => account.get());
+if (result case AppwriteError(:final failure)) showError(failure.userMessage);
+```
 
 ## Features
 
 - **357 Appwrite error types** translated (Appwrite server error list as of December 2026, plus types only older servers send).
-- **16 languages:** ar, bn, de, en, es, fr, hi, it, ja, ko, pl, pt, ru, tr, uk, zh.
-- **No setup required:** messages use the device language, falling back to English.
-- **Your style:** `handleResult` (`AppwriteResult`, convertible to any `Either` with `fold`) or `handleOrThrow` (exceptions).
+- **16 languages:** ar, bn, de, en, es, fr, hi, it, ja, ko, pl, pt, ru, tr, uk, zh. No setup required: messages use the device language, falling back to English.
+- **Safe to show:** `userMessage` is the detailed message for errors the user can act on (wrong password, rate limit, offline) and a generic one for everything else.
+- **Typed:** `switch` on `failure.type`, an `AppwriteErrorType` enum, instead of comparing strings.
+- **Your style:** `handleResult` (sealed `AppwriteResult`, convertible to any `Either` with `fold`) or `handleOrThrow` (exceptions).
+- **Crash reporting:** one `onFailure` hook for Crashlytics, Sentry or your own logging.
 - Works with every `appwrite` SDK from 13 to 29.
 
 ## Installation
@@ -68,6 +81,8 @@ Pick the style your project already uses; they all resolve errors the same way:
 | dartz, fpdart, either_dart, your own `Result` | `handleResult(...).fold(...)` | whatever type you build |
 | Exceptions | `handleOrThrow` | the value, or a thrown `AppwriteFailure` |
 | Your own `try` / `catch` | `resolveFailure(e)` | `AppwriteFailure` |
+
+The handlers catch everything the request throws, not only Appwrite errors. A bug in your own code, such as a `StateError` or a failed null check, also becomes a failure: the user sees the generic message, and the error goes to [`onFailure`](#reporting-errors) or the default log with its stack trace (it is also in `failure.cause`).
 
 ### Result
 
@@ -159,26 +174,6 @@ AppwriteErrorHandling.instance.onFailure = (failure) {
 };
 ```
 
-### Network errors and timeouts
-
-A request that fails in transport (no connection, a connection dropped mid-request, a timeout) gets its own message instead of the generic one: "No internet connection. Please check your network and try again" or "The request timed out. Please try again", in all 16 languages. This covers `SocketException`, `http.ClientException` and `TimeoutException` (including your own `.timeout()` on the request), thrown directly or wrapped by the Appwrite SDK.
-
-Redirect loops and a closed HTTP client are not network errors: they keep the generic message, with the original error in `failure.cause`. [TLS and certificate failures](#tls-and-certificate-failures) are not network errors either. On web, a CORS rejection or a missing Web platform in the Appwrite console also surfaces as `ClientException: Failed to fetch`, so it is reported as a network error.
-
-`failure.isNetworkError` is true for both network errors and timeouts, so you can offer a retry:
-
-```dart
-if (failure.isNetworkError) showRetryButton();
-```
-
-### TLS and certificate failures
-
-A request whose secure connection cannot be set up (a `HandshakeException`: an untrusted, expired or self-signed certificate, `CERTIFICATE_VERIFY_FAILED`, or a TLS mismatch such as `WRONG_VERSION_NUMBER`) gets "A secure connection could not be established. Please try again later", in all 16 languages, thrown directly or wrapped by the Appwrite SDK. `failure.type` is `AppwriteErrorType.clientSecureConnectionError` and `failure.isNetworkError` is false: retrying or checking the network does not fix a certificate.
-
-The message is written for end users, so the type is in `userFacingTypes` and the default log is quiet for it. If you are debugging a self-signed certificate, the original error is in `failure.cause` (the `HandshakeException`, or the SDK's `AppwriteException` carrying its text) and reaches your [`onFailure`](#reporting-errors) callback. To bring these failures back into the default log meanwhile, set `AppwriteErrorHandling.instance.userFacingOverrides[AppwriteErrorType.clientSecureConnectionError] = false`. For a development server with a self-signed certificate, see `setSelfSigned()` on the Appwrite `Client` (native only; it does nothing on web).
-
-Only `HandshakeException` counts: `dart:io` never throws `CertificateException`, and a bare `TlsException` is not a handshake failure (mostly a `SecurityContext` set up wrongly, a developer error), so it keeps the generic message and goes to the default log (when no `onFailure` is set). On web the browser reports a certificate failure like any other failed request, as a `ClientException` (`ClientException: Failed to fetch` in Chrome; other browsers word it differently), so there it is a network error.
-
 ### Reacting to a specific error
 
 `failure.type` is an `AppwriteErrorType`: one value per Appwrite error type, named after it in camelCase (`user_invalid_credentials` is `userInvalidCredentials`), so a typo does not compile and the IDE completes the names:
@@ -196,9 +191,9 @@ switch (failure.type) {
 }
 ```
 
-- `clientNetworkError`, `clientTimeout` and `clientSecureConnectionError` are not Appwrite types: they are the [transport failures](#network-errors-and-timeouts) and [TLS / certificate failures](#tls-and-certificate-failures) above.
+- `clientNetworkError`, `clientTimeout` and `clientSecureConnectionError` are not Appwrite types: they are the [transport failures](#network-errors-and-timeouts) and [TLS / certificate failures](#tls-and-certificate-failures) described below.
   `failure.type` is `clientNetworkError` or `clientTimeout` exactly when `failure.isNetworkError` is true; a server error is never reported as any of the three.
-- A type this package does not know (for example from a newer server), or no type at all, is `AppwriteErrorType.unknown`: the cases in which the message falls back to the generic text. A `TypeError`, and any other non-Appwrite error that is not a transport or TLS failure, is `unknown` too. `failure.exceptionType` still has the raw string. `unknown` is not the server type `general_unknown`, which is `generalUnknown`.
+- A type this package does not know, or a non-Appwrite error, is `AppwriteErrorType.unknown` ([details](#unknown-errors)).
 - Every `switch` needs a `default` case: new values are added in minor releases, when Appwrite adds error types, and that is not treated as a breaking change.
 - `type.value` is the type as Appwrite sends it, in lower case (`user_invalid_credentials`); `AppwriteErrorType.fromValue(string)` goes the other way. Persist and compare `value` (or the enum value itself), never `index`: the order of the values can change between releases.
 
@@ -233,8 +228,36 @@ AppwriteErrorHandling.instance.userFacingOverrides = {
 3. the built-in `userFacingTypes`.
 
 - The map is read when `isUserFacing` is called, so changing it also changes failures created earlier.
-- A server type this package does not know is `AppwriteErrorType.unknown`, so it cannot be marked or overridden on its own: marking or overriding `unknown` applies to all of them, and to non-Appwrite errors such as a `TypeError`. Making `unknown` user-facing, by marking it or by overriding its message, also removes these failures from the default log (the "Unknown AppwriteException type" hint included), including errors from your own code such as a `TypeError`; set `userFacingOverrides[AppwriteErrorType.unknown] = false` or use `onFailure` to keep them.
+- Marking or overriding `unknown` applies to every unknown error at once ([details](#unknown-errors)).
 - `onFailure` still receives every failure, whatever the marking.
+
+## Details
+
+### Network errors and timeouts
+
+A request that fails in transport (no connection, a connection dropped mid-request, a timeout) gets its own message instead of the generic one: "No internet connection. Please check your network and try again" or "The request timed out. Please try again", in all 16 languages. This covers `SocketException`, `http.ClientException` and `TimeoutException` (including your own `.timeout()` on the request), thrown directly or wrapped by the Appwrite SDK.
+
+Redirect loops and a closed HTTP client are not network errors: they keep the generic message, with the original error in `failure.cause`. [TLS and certificate failures](#tls-and-certificate-failures) are not network errors either. On web, a CORS rejection or a missing Web platform in the Appwrite console also surfaces as `ClientException: Failed to fetch`, so it is reported as a network error.
+
+`failure.isNetworkError` is true for both network errors and timeouts, so you can offer a retry:
+
+```dart
+if (failure.isNetworkError) showRetryButton();
+```
+
+### TLS and certificate failures
+
+A request whose secure connection cannot be set up (a `HandshakeException`: an untrusted, expired or self-signed certificate, `CERTIFICATE_VERIFY_FAILED`, or a TLS mismatch such as `WRONG_VERSION_NUMBER`) gets "A secure connection could not be established. Please try again later", in all 16 languages, thrown directly or wrapped by the Appwrite SDK. `failure.type` is `AppwriteErrorType.clientSecureConnectionError` and `failure.isNetworkError` is false: retrying or checking the network does not fix a certificate.
+
+The message is written for end users, so the type is in `userFacingTypes` and the default log is quiet for it. If you are debugging a self-signed certificate, the original error is in `failure.cause` (the `HandshakeException`, or the SDK's `AppwriteException` carrying its text) and reaches your [`onFailure`](#reporting-errors) callback. To bring these failures back into the default log meanwhile, set `AppwriteErrorHandling.instance.userFacingOverrides[AppwriteErrorType.clientSecureConnectionError] = false`. For a development server with a self-signed certificate, see `setSelfSigned()` on the Appwrite `Client` (native only; it does nothing on web).
+
+Only `HandshakeException` counts: `dart:io` never throws `CertificateException`, and a bare `TlsException` is not a handshake failure (mostly a `SecurityContext` set up wrongly, a developer error), so it keeps the generic message and goes to the default log (when no `onFailure` is set). On web the browser reports a certificate failure like any other failed request, as a `ClientException` (`ClientException: Failed to fetch` in Chrome; other browsers word it differently), so there it is a network error.
+
+### Unknown errors
+
+A type this package does not know (for example from a newer server), or no type at all, is `AppwriteErrorType.unknown`: the cases in which the message falls back to the generic text. A `TypeError`, and any other non-Appwrite error that is not a transport or TLS failure, is `unknown` too. `failure.exceptionType` still has the raw string. `unknown` is not the server type `general_unknown`, which is `generalUnknown`.
+
+An unknown server type therefore cannot be marked or overridden on its own: marking or overriding `unknown` applies to all of them, and to non-Appwrite errors such as a `TypeError`. Making `unknown` user-facing, by marking it or by overriding its message, also removes these failures from the default log (the "Unknown AppwriteException type" hint included), including errors from your own code such as a `TypeError`; set `userFacingOverrides[AppwriteErrorType.unknown] = false` or use `onFailure` to keep them.
 
 ## Roadmap
 

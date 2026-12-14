@@ -4,6 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  # pubspec.lock is not committed, so every run resolves the newest allowed
+  # dependencies. The weekly run catches a new appwrite release that breaks
+  # the package (e.g. moves src/exception.dart) without waiting for a PR.
+  schedule:
+    - cron: "0 6 * * 1" # Mondays, 06:00 UTC
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -58,4 +63,27 @@ jobs:
             appwrite: 13.0.0
           YAML
       - run: flutter pub get
+      - run: flutter test
+
+  lowest-flutter:
+    name: Test with Flutter 3.24
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          # Keeps the lower bounds `flutter: ">=3.24.0"` and `sdk: ^3.5.3`
+          # honest.
+          channel: stable
+          flutter-version: 3.24.5
+          cache: true
+      # very_good_analysis needs a newer Dart, and on 3.24 pub get fails on an
+      # l10n.yaml without `flutter: generate: true` (the localizations are
+      # committed). Neither reaches apps that depend on the package. Changed
+      # here, never committed.
+      - name: Drop dev-only setup that needs a newer SDK
+        run: |
+          sed -i '/very_good_analysis/d' pubspec.yaml
+          rm analysis_options.yaml l10n.yaml
+      - run: flutter pub get --no-example
       - run: flutter test

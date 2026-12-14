@@ -971,6 +971,25 @@ void main() {
         expect(reported.single, same(failure));
         expect(reported.single.translation, 'custom');
       });
+
+      test('applies through handleOrThrow, reported once', () async {
+        final reported = <AppwriteFailure>[];
+        handling
+          ..onFailure = reported.add
+          ..messageOverride = (_, __) => 'custom';
+        AppwriteFailure? thrown;
+        try {
+          await handleOrThrow<int>(
+            () => throw AppwriteException('x', 400, 'project_unknown'),
+          );
+        } on AppwriteFailure catch (failure) {
+          thrown = failure;
+        }
+        expect(thrown?.translation, 'custom');
+        expect(thrown?.hasCustomMessage, isTrue);
+        expect(thrown?.exception.message, 'x');
+        expect(reported.single, same(thrown));
+      });
     });
 
     group('userFacingOverrides', () {

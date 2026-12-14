@@ -123,10 +123,10 @@ Most Appwrite errors describe a problem only a developer can fix: `router_domain
 | | Error an end user can act on | Any other error |
 | --- | --- | --- |
 | `failure.userMessage` | the detailed message | "Something went wrong. Please try again" |
-| `failure.translation` | the detailed message | the detailed message |
+| `failure.translation` | the detailed message, or your [`messageOverride`](#custom-messages) text (see `hasCustomMessage`) | the detailed message, or your `messageOverride` text |
 | `failure.isUserFacing` | `true` | `false` |
 
-Show `userMessage` in the UI. Use `translation` for logs, debug screens and internal tools. Both are localized (the generic text in all 16 languages).
+Show `userMessage` in the UI. Use `translation` for logs, debug screens and internal tools. Both are localized (the generic text in all 16 languages). The server's own text is always in `failure.exception.message`, even when [`messageOverride`](#custom-messages) replaced `translation`.
 
 "An end user can act on it" is a curated list, [`userFacingTypes`](lib/src/user_facing_types.dart): wrong credentials, sign-up and password rules, email / phone verification, MFA challenges, team invitations, rate limiting, rejected file uploads, and the two [transport failures](#network-errors-and-timeouts). Everything about the project, server, API keys, database schema, functions and so on is not on it, and neither is an unknown error. The list is deliberately short and can grow in any release; to change it for your app, see [Custom messages](#custom-messages).
 
@@ -141,7 +141,7 @@ AppwriteErrorHandling.instance.onFailure = (failure) {
   FirebaseCrashlytics.instance.recordError(
     failure.cause ?? failure.exception,
     failure.stackTrace,
-    reason: failure.translation,
+    reason: failure.translation, // or failure.exception.message: the server's own text, never overridden
   );
   // or: Sentry.captureException(failure.cause ?? failure.exception, stackTrace: failure.stackTrace);
 };
@@ -225,7 +225,7 @@ AppwriteErrorHandling.instance.userFacingOverrides = {
 3. the built-in `userFacingTypes`.
 
 - The map is read when `isUserFacing` is called, so changing it also changes failures created earlier.
-- A server type this package does not know is `AppwriteErrorType.unknown`, so it cannot be marked or overridden on its own: marking or overriding `unknown` applies to all of them, and to non-Appwrite errors such as a `TypeError`. Making `unknown` user-facing, by marking it or by overriding its message, also silences the "Unknown AppwriteException type" hint in the default log.
+- A server type this package does not know is `AppwriteErrorType.unknown`, so it cannot be marked or overridden on its own: marking or overriding `unknown` applies to all of them, and to non-Appwrite errors such as a `TypeError`. Making `unknown` user-facing, by marking it or by overriding its message, also removes these failures from the default log (the "Unknown AppwriteException type" hint included), including errors from your own code such as a `TypeError`; set `userFacingOverrides[AppwriteErrorType.unknown] = false` or use `onFailure` to keep them.
 - `onFailure` still receives every failure, whatever the marking.
 
 ## Roadmap

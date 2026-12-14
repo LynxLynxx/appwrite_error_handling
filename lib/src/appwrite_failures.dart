@@ -24,8 +24,10 @@ class AppwriteFailure extends Equatable implements Exception {
     this.hasCustomMessage = false,
   });
 
-  /// Localized error message, with all the detail Appwrite gives. Written
-  /// for developers as much as for users: show [userMessage] in the UI.
+  /// Localized error message, with all the detail Appwrite gives, or your
+  /// `messageOverride` text (see [hasCustomMessage]). Written for developers
+  /// as much as for users: show [userMessage] in the UI. The server's own
+  /// text is always in `exception.message`.
   final String translation;
 
   /// The original exception.

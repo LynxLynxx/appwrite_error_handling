@@ -76,6 +76,11 @@ class AppwriteErrorHandling {
   /// - [AppwriteErrorType.unknown] stands for every server type this package
   ///   does not know, and for non-Appwrite errors that are not transport
   ///   failures (such as a `TypeError`): its override applies to all of them.
+  ///   It also makes them user-facing, which removes them from the default
+  ///   log (see [onFailure]), including errors from your own code such as a
+  ///   `TypeError`. To keep them there, set
+  ///   `userFacingOverrides[AppwriteErrorType.unknown] = false` or use
+  ///   [onFailure].
   /// - An error thrown by the callback is logged and the built-in message is
   ///   used.
   String? Function(AppwriteErrorType type, Locale locale)? messageOverride;
@@ -94,7 +99,9 @@ class AppwriteErrorHandling {
   /// - Read when [AppwriteFailure.isUserFacing] is called, so a change also
   ///   applies to failures created earlier.
   /// - [AppwriteErrorType.unknown] stands for every server type this package
-  ///   does not know: marking it marks all of them.
+  ///   does not know, and for non-Appwrite errors that are not transport
+  ///   failures: marking it marks all of them, and removes them from the
+  ///   default log.
   /// - [onFailure] still receives every failure, whatever the marking.
   Map<AppwriteErrorType, bool> userFacingOverrides = {};
 

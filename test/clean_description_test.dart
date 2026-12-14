@@ -34,7 +34,8 @@ void main() {
     test('rewrites the OAuth provider failure', () {
       expect(
         cleanDescription(
-            "%s couldn't complete sign-in (%s). Please try again."),
+          "%s couldn't complete sign-in (%s). Please try again.",
+        ),
         "The OAuth provider couldn't complete sign-in. Please try again",
       );
     });

@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/sync_errors.dart';
 
-const _exception = '''
-class Exception extends \\Exception
+const _exception = r'''
+class Exception extends \Exception
 {
     public const string USER_NOT_FOUND = 'user_not_found';
     public const TEAM_NOT_FOUND = 'team_not_found';
@@ -48,9 +48,9 @@ ${_entry('USER_NOT_FOUND', description: r"'User with ID \'%s\' not found.'")}${_
         "code" => 404,
     ],
 ''',
-      'fully qualified class name': '''
-    \\Appwrite\\Extend\\Exception::TEAM_NOT_FOUND => [
-        'name' => \\Appwrite\\Extend\\Exception::TEAM_NOT_FOUND,
+      'fully qualified class name': r'''
+    \Appwrite\Extend\Exception::TEAM_NOT_FOUND => [
+        'name' => \Appwrite\Extend\Exception::TEAM_NOT_FOUND,
         'description' => 'Text.',
         'code' => 404,
     ],
@@ -129,7 +129,7 @@ ${_entry('USER_NOT_FOUND', description: r"'User with ID \'%s\' not found.'")}${_
           "<?php\n\nreturn [\n$valid] + require __DIR__ . '/extra.php';\n",
       'another file merged with array_merge':
           "<?php\n\nreturn array_merge([\n$valid], require 'extra.php');\n",
-      'code after the array': "<?php\n\n\$errors = [\n$valid];\n"
+      'code after the array': '<?php\n\n\$errors = [\n$valid];\n'
           "\$errors['team_not_found'] = new ErrorDef('T');\n"
           'return \$errors;\n',
       'an entry appended after the array':
@@ -147,8 +147,13 @@ ${_entry('USER_NOT_FOUND', description: r"'User with ID \'%s\' not found.'")}${_
     test('names the part it could not read', () {
       expect(
         () => _parse('$valid    $object,\n'),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', contains("'team_not_found' => new"))),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            contains("'team_not_found' => new"),
+          ),
+        ),
       );
     });
 

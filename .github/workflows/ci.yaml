@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Only supersede pull request runs; every push to main runs to the end.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          # Pinned so generated code and lints are reproducible; bump
+          # deliberately (both jobs) and regenerate when moving to a new stable.
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: flutter pub get
+      - name: Check formatting
+        run: dart format --set-exit-if-changed lib test tool
+      - run: flutter analyze
+      - run: flutter test
+      # `git add -A` so that new, untracked generated files count as drift.
+      - name: Check generated code is current
+        run: |
+          dart run tool/generate_resolver.dart
+          git add -A
+          git diff --cached --exit-code
+
+  lowest-appwrite-sdk:
+    name: Test with appwrite 13.0.0
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          # Pinned so generated code and lints are reproducible; bump
+          # deliberately (both jobs) and regenerate when moving to a new stable.
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      # Keeps the lower bound of `appwrite: ">=13.0.0 <30.0.0"` honest.
+      # Written here, never committed.
+      - name: Pin the lowest supported appwrite SDK
+        run: |
+          cat > pubspec_overrides.yaml <<'YAML'
+          dependency_overrides:
+            appwrite: 13.0.0
+          YAML
+      - run: flutter pub get
+      - run: flutter test

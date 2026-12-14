@@ -1,8 +1,7 @@
 import 'dart:ui';
 
+import 'package:appwrite_error_handling/src/gen_l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
-
-import 'gen_l10n/app_localizations.dart';
 
 /// Holds the language used for localized Appwrite error messages.
 ///

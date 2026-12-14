@@ -2,6 +2,7 @@ import 'package:appwrite/appwrite.dart' hide Locale;
 import 'package:appwrite_error_handling/appwrite_error_handling.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// The Appwrite account service used by the example requests.
 final account = Account(
   Client()
       .setEndpoint('https://cloud.appwrite.io/v1')
@@ -10,25 +11,29 @@ final account = Account(
 
 void main() => runApp(const MyApp());
 
+/// The example app.
 class MyApp extends StatelessWidget {
+  /// Creates the example app.
   const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return const MaterialApp(
       title: 'Appwrite Error Handling',
       // Error messages follow the app's locale automatically.
-      localizationsDelegates: const [
+      localizationsDelegates: [
         AppwriteErrorHandling.delegate,
         ...GlobalMaterialLocalizations.delegates,
       ],
       supportedLocales: AppwriteErrorHandling.supportedLocales,
-      home: const HomePage(),
+      home: HomePage(),
     );
   }
 }
 
+/// Shows the three error-handling styles side by side.
 class HomePage extends StatefulWidget {
+  /// Creates the home page.
   const HomePage({super.key});
 
   @override
@@ -40,13 +45,13 @@ class _HomePageState extends State<HomePage> {
 
   // 1. fold: also the one-line bridge to the Either of dartz, fpdart, ...
   Future<void> _either() async {
-    final result = await handleResult(() => account.get());
+    final result = await handleResult(account.get);
     setState(() => text = result.fold((f) => f.translation, (u) => u.name));
   }
 
   // 2. Result + pattern matching
   Future<void> _result() async {
-    final result = await handleResult(() => account.get());
+    final result = await handleResult(account.get);
     setState(() {
       text = switch (result) {
         AppwriteSuccess(:final value) => value.name,
@@ -58,7 +63,7 @@ class _HomePageState extends State<HomePage> {
   // 3. plain try / catch
   Future<void> _tryCatch() async {
     try {
-      final user = await handleOrThrow(() => account.get());
+      final user = await handleOrThrow(account.get);
       setState(() => text = user.name);
     } on AppwriteFailure catch (failure) {
       setState(() => text = failure.translation);

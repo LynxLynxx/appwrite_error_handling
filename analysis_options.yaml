@@ -1,7 +1,12 @@
 analyzer:
   exclude:
     - build/**
-include: package:flutter_lints/flutter.yaml
+include: package:very_good_analysis/analysis_options.yaml
+
+linter:
+  rules:
+    # The deprecated dartz API is intentionally kept until 1.0.0.
+    remove_deprecations_in_breaking_versions: false
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

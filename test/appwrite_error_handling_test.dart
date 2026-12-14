@@ -1,3 +1,6 @@
+// The deprecated dartz API is kept and tested until 1.0.0.
+// ignore_for_file: deprecated_member_use_from_same_package
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
@@ -22,20 +25,25 @@ void main() {
   group('locale', () {
     test('works without init', () async {
       final result = await handleResponse<int>(
-          () => throw AppwriteException('x', 404, 'user_not_found'));
+        () => throw AppwriteException('x', 404, 'user_not_found'),
+      );
       expect(result.asLeft().translation, isNotEmpty);
     });
 
     test('init without locale uses the device locale', () async {
       await handling.init();
-      expect(handling.locale.languageCode,
-          PlatformDispatcher.instance.locale.languageCode);
+      expect(
+        handling.locale.languageCode,
+        PlatformDispatcher.instance.locale.languageCode,
+      );
     });
 
     test('init / updateLanguage / setter change the language', () async {
       await handling.init(const Locale('pl'));
-      expect(handling.appLocalizations.user_not_found,
-          arb('pl')['user_not_found']);
+      expect(
+        handling.appLocalizations.user_not_found,
+        arb('pl')['user_not_found'],
+      );
       await handling.updateLanguage(const Locale('de'));
       expect(handling.locale, const Locale('de'));
       handling.locale = const Locale('pt', 'BR');
@@ -52,20 +60,24 @@ void main() {
         final translated = arb(locale.languageCode);
         expect(translated.keys.toSet(), en.keys.toSet(), reason: '$locale');
         handling.locale = locale;
-        expect(handling.appLocalizations.general_unknown,
-            translated['general_unknown']);
+        expect(
+          handling.appLocalizations.general_unknown,
+          translated['general_unknown'],
+        );
       }
     });
 
     testWidgets('delegate follows the app locale', (tester) async {
-      await tester.pumpWidget(Localizations(
-        locale: const Locale('fr'),
-        delegates: const [
-          AppwriteErrorHandling.delegate,
-          DefaultWidgetsLocalizations.delegate,
-        ],
-        child: const SizedBox(),
-      ));
+      await tester.pumpWidget(
+        Localizations(
+          locale: const Locale('fr'),
+          delegates: const [
+            AppwriteErrorHandling.delegate,
+            DefaultWidgetsLocalizations.delegate,
+          ],
+          child: const SizedBox(),
+        ),
+      );
       await tester.pump();
       expect(handling.locale, const Locale('fr'));
     });
@@ -108,16 +120,23 @@ void main() {
 
     test('type lookup is case insensitive, unknown types are generic', () {
       expect(
-          resolveFailure(
-                  AppwriteException('', 400, 'ATTRIBUTE_TYPE_NOT_SUPPORTED'))
-              .translation,
-          en['attribute_type_not_supported']);
-      expect(resolveFailure(AppwriteException('', 400, 'nope')).translation,
-          en['general_unknown']);
-      expect(resolveFailure(AppwriteException('offline')).translation,
-          en['general_unknown']);
+        resolveFailure(
+          AppwriteException('', 400, 'ATTRIBUTE_TYPE_NOT_SUPPORTED'),
+        ).translation,
+        en['attribute_type_not_supported'],
+      );
       expect(
-          resolveFailure(StateError('x')).translation, en['general_unknown']);
+        resolveFailure(AppwriteException('', 400, 'nope')).translation,
+        en['general_unknown'],
+      );
+      expect(
+        resolveFailure(AppwriteException('offline')).translation,
+        en['general_unknown'],
+      );
+      expect(
+        resolveFailure(StateError('x')).translation,
+        en['general_unknown'],
+      );
     });
   });
 
@@ -128,8 +147,10 @@ void main() {
 
     test('handleResponse', () async {
       expect((await handleResponse(ok)).asRight(), 1);
-      expect((await handleResponse(fail)).asLeft().translation,
-          en['user_not_found']);
+      expect(
+        (await handleResponse(fail)).asLeft().translation,
+        en['user_not_found'],
+      );
     });
 
     test('handleVoidResponse', () async {
@@ -147,16 +168,16 @@ void main() {
 
     test('fold converts to any Either; every style gives the same failure',
         () async {
-      final Either<AppwriteFailure, int> right =
-          (await handleResult(ok)).fold(Left.new, Right.new);
+      final right = (await handleResult(ok))
+          .fold<Either<AppwriteFailure, int>>(Left.new, Right.new);
       expect(right, const Right<AppwriteFailure, int>(1));
 
       // One instance: AppwriteException has no value equality.
       final exception = AppwriteException('x', 404, 'user_not_found');
       Future<int> fail() async => throw exception;
       final expected = resolveFailure(exception);
-      final Either<AppwriteFailure, int> left =
-          (await handleResult(fail)).fold(Left.new, Right.new);
+      final left = (await handleResult(fail))
+          .fold<Either<AppwriteFailure, int>>(Left.new, Right.new);
       expect(left.asLeft(), expected);
       expect((await handleResponse(fail)).asLeft(), expected);
       expect((await handleVoidResponse(fail)).asOption(), expected);
@@ -168,8 +189,13 @@ void main() {
       expect(await handleOrThrow(ok), 1);
       await expectLater(
         handleOrThrow(fail),
-        throwsA(isA<AppwriteFailure>()
-            .having((f) => f.translation, 'translation', en['user_not_found'])),
+        throwsA(
+          isA<AppwriteFailure>().having(
+            (f) => f.translation,
+            'translation',
+            en['user_not_found'],
+          ),
+        ),
       );
     });
   });

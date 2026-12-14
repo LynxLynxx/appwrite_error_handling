@@ -17,12 +17,13 @@ jobs:
       id-token: write # OIDC token for pub.dev
     steps:
       - uses: actions/checkout@v7
-      # setup-dart configures the pub.dev OIDC token; Flutter's pub uses it.
-      - uses: dart-lang/setup-dart@v1
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: 3.50.3
       - run: flutter pub get
       - run: flutter pub publish --dry-run
+      # setup-dart configures the pub.dev OIDC token; Flutter's pub uses it.
+      # Right before publishing, so the short-lived token is fresh.
+      - uses: dart-lang/setup-dart@v1
       - run: flutter pub publish --force

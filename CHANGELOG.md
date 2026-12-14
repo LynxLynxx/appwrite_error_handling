@@ -8,6 +8,7 @@
 * **Breaking:** removed the unused `AppwriteErrorLocalizations.localizationsDelegates` list. Use `AppwriteErrorHandling.delegate` and add the Material / Cupertino delegates in your app, as in the example
 * Added `tool/sync_errors.dart`, which compares or updates the English messages against the Appwrite server error list, and a weekly workflow that opens an issue when the list changes
 * Fixed: `rule_claim_required` lost the `<domain>` part of the TXT record name `_appwrite.<domain>` in all 16 languages
+* `AppwriteFailure` keeps the original error and stack trace: new optional `cause` and `stackTrace` (not part of equality), filled in by every handler and by `resolveFailure`, which accepts an optional `StackTrace`; an `AppwriteFailure` thrown by the request itself is passed on unchanged, so its `cause` / `stackTrace` stay as constructed. Classes that `implements AppwriteFailure` (hand-written fakes) must add the two new getters; subclasses (`extends`) and mocks are unaffected
 
 ## 0.1.0
 * Added `handleResult`, returning a sealed `AppwriteResult` (`AppwriteSuccess` / `AppwriteError`) for projects that do not use dartz

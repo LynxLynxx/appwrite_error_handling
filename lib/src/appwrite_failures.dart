@@ -9,14 +9,28 @@ import 'package:equatable/equatable.dart';
 /// returned inside `Either` / `AppwriteResult`.
 class AppwriteFailure extends Equatable implements Exception {
   /// Creates a failure from a localized [translation] and the original
-  /// [exception].
-  const AppwriteFailure(this.translation, this.exception);
+  /// [exception], optionally keeping the error that was caught as [cause]
+  /// and its [stackTrace].
+  const AppwriteFailure(
+    this.translation,
+    this.exception, {
+    this.cause,
+    this.stackTrace,
+  });
 
   /// Localized error message.
   final String translation;
 
   /// The original exception.
   final AppwriteException exception;
+
+  /// The object that was originally thrown: [exception] itself for an
+  /// Appwrite error, otherwise the non-Appwrite error it was built from.
+  /// Not part of equality.
+  final Object? cause;
+
+  /// Where [cause] was thrown, for crash reporting. Not part of equality.
+  final StackTrace? stackTrace;
 
   /// The Appwrite error type, such as `user_not_found`; empty when the
   /// exception has none.

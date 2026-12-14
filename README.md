@@ -55,7 +55,8 @@ Every style gives you an `AppwriteFailure` with:
 
 - `translation`: the localized message,
 - `exception`: the original `AppwriteException`,
-- `exceptionType` / `exceptionCode`: shortcuts to its type and HTTP code.
+- `exceptionType` / `exceptionCode`: shortcuts to its type and HTTP code,
+- `cause` / `stackTrace`: the object that was actually thrown (also for non-Appwrite errors) and where, for crash reporting. Both are ignored by `==`. An `AppwriteFailure` thrown by the request itself is passed on unchanged, so these stay as it was constructed.
 
 Pick the style your project already uses; they all resolve errors the same way:
 
@@ -108,8 +109,8 @@ try {
 ```dart
 try {
   await account.get();
-} catch (e) {
-  showError(resolveFailure(e).translation);
+} catch (e, stackTrace) {
+  showError(resolveFailure(e, stackTrace).translation);
 }
 ```
 

@@ -16,6 +16,18 @@ Map<String, String> arb(String lang) =>
         .cast<String, String>()
       ..remove('@@locale');
 
+// AppwriteException has no const constructor; this stands in for one.
+class _ConstException implements AppwriteException {
+  const _ConstException();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
+}
+
+/// Throws from a function whose name is recognisable in a stack trace.
+Future<int> throwSiteMarker() async =>
+    throw AppwriteException('x', 404, 'user_not_found');
+
 void main() {
   final handling = AppwriteErrorHandling.instance;
   final en = arb('en');
@@ -197,6 +209,68 @@ void main() {
       expect((await handleVoidResponse(fail)).asOption(), expected);
       expect((await handleResult(fail)).failureOrNull, expected);
       await expectLater(handleOrThrow(fail), throwsA(expected));
+    });
+
+    test('cause is the identical original error', () async {
+      final error = StateError('x');
+      final exception = AppwriteException('x', 404, 'user_not_found');
+      expect(resolveFailure(error).cause, same(error));
+      expect(resolveFailure(exception).cause, same(exception));
+      expect(resolveFailure(exception).exception, same(exception));
+      expect(
+        (await handleResult<int>(() => throw error)).failureOrNull?.cause,
+        same(error),
+      );
+
+      final failure = resolveFailure(error, StackTrace.current);
+      expect(resolveFailure(failure, StackTrace.current), same(failure));
+    });
+
+    test('every handler keeps the stack trace of the throw site', () async {
+      // The throw site, not a trace captured later inside the package.
+      final fromThrowSite = isA<StackTrace>()
+          .having((s) => '$s', 'text', contains('throwSiteMarker'))
+          .having((s) => '$s', 'text', isNot(contains('resolveFailure')));
+      expect(
+        (await handleResult(throwSiteMarker)).failureOrNull?.stackTrace,
+        fromThrowSite,
+      );
+      expect(
+        (await handleResponse(throwSiteMarker)).asLeft().stackTrace,
+        fromThrowSite,
+      );
+      expect(
+        (await handleVoidResponse(throwSiteMarker)).asOption().stackTrace,
+        fromThrowSite,
+      );
+      AppwriteFailure? thrown;
+      try {
+        await handleOrThrow(throwSiteMarker);
+      } on AppwriteFailure catch (failure, stackTrace) {
+        thrown = failure;
+        // Rethrown with the original stack trace.
+        expect('$stackTrace', '${failure.stackTrace}');
+      }
+      expect(thrown?.stackTrace, fromThrowSite);
+    });
+
+    test('cause and stackTrace are not part of equality', () {
+      final exception = AppwriteException('x');
+      expect(
+        AppwriteFailure(
+          't',
+          exception,
+          cause: StateError('x'),
+          stackTrace: StackTrace.current,
+        ),
+        AppwriteFailure('t', exception),
+      );
+    });
+
+    test('the positional constructor is still const', () {
+      const failure = AppwriteFailure('t', _ConstException());
+      expect(failure.cause, isNull);
+      expect(failure.stackTrace, isNull);
     });
 
     test('handleOrThrow', () async {

@@ -16,14 +16,18 @@ import 'package:flutter/foundation.dart';
 /// ```dart
 /// try {
 ///   await account.get();
-/// } catch (e) {
-///   showError(resolveFailure(e).translation);
+/// } catch (e, stackTrace) {
+///   showError(resolveFailure(e, stackTrace).translation);
 /// }
 /// ```
-AppwriteFailure resolveFailure(Object error) => switch (error) {
+///
+/// The failure keeps [error] as its `cause` and the optional [stackTrace].
+/// An [error] that already is an [AppwriteFailure] is returned unchanged.
+AppwriteFailure resolveFailure(Object error, [StackTrace? stackTrace]) =>
+    switch (error) {
       AppwriteFailure() => error,
-      AppwriteException() => resolveAppwriteFailure(error),
-      _ => resolveCommonFailure(error),
+      AppwriteException() => resolveAppwriteFailure(error, stackTrace),
+      _ => resolveCommonFailure(error, stackTrace),
     };
 
 /// Runs [request] and returns its value; on any error throws an
@@ -40,7 +44,7 @@ Future<T> handleOrThrow<T>(ValueGetter<Future<T>> request) async {
   try {
     return await request();
   } catch (e, stackTrace) {
-    Error.throwWithStackTrace(resolveFailure(e), stackTrace);
+    Error.throwWithStackTrace(resolveFailure(e, stackTrace), stackTrace);
   }
 }
 
@@ -51,8 +55,8 @@ Future<AppwriteResult<T>> handleResult<T>(
 ) async {
   try {
     return AppwriteSuccess(await request());
-  } on Object catch (e) {
-    return AppwriteError(resolveFailure(e));
+  } on Object catch (e, stackTrace) {
+    return AppwriteError(resolveFailure(e, stackTrace));
   }
 }
 
@@ -84,7 +88,10 @@ Future<Option<AppwriteFailure>> handleVoidResponse<ResponseType>(
 /// Converts an [AppwriteException] into an [AppwriteFailure], translating
 /// its error type and falling back to a generic message for unknown types.
 @visibleForTesting
-AppwriteFailure resolveAppwriteFailure(AppwriteException e) {
+AppwriteFailure resolveAppwriteFailure(
+  AppwriteException e, [
+  StackTrace? stackTrace,
+]) {
   final translations = AppwriteErrorHandling.instance.appLocalizations;
   final type = e.type ?? '';
   final translation = translateErrorType(translations, type.toLowerCase());
@@ -96,16 +103,23 @@ AppwriteFailure resolveAppwriteFailure(AppwriteException e) {
       'and code: ${e.code}. Please report this as issue on github.',
     );
   }
-  return AppwriteFailure(translation ?? translations.general_unknown, e);
+  return AppwriteFailure(
+    translation ?? translations.general_unknown,
+    e,
+    cause: e,
+    stackTrace: stackTrace,
+  );
 }
 
 /// Converts a non-Appwrite error into an [AppwriteFailure] with a generic
 /// message (a dedicated one for [TypeError]).
 @visibleForTesting
-AppwriteFailure resolveCommonFailure(Object e) {
+AppwriteFailure resolveCommonFailure(Object e, [StackTrace? stackTrace]) {
   final translations = AppwriteErrorHandling.instance.appLocalizations;
   return AppwriteFailure(
     e is TypeError ? translations.typeError : translations.general_unknown,
     AppwriteException(e.toString()),
+    cause: e,
+    stackTrace: stackTrace,
   );
 }

@@ -1592,7 +1592,7 @@ abstract class AppwriteErrorLocalizations {
   /// No description provided for @rule_claim_required.
   ///
   /// In en, this message translates to:
-  /// **'Domain is already used by another project. Add a TXT record _appwrite. with your project ID as the value, to claim the domain'**
+  /// **'Domain is already used by another project. Add a TXT record _appwrite.<domain> with your project ID as the value, to claim the domain'**
   String get rule_claim_required;
 
   /// No description provided for @rule_verification_failed.

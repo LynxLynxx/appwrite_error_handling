@@ -255,7 +255,7 @@
     "rule_resource_not_found": "リソースが見つかりませんでした。resourceId と resourceType が正しいか、またはリソースが実際に存在するか確認してください",
     "rule_not_found": "指定された ID のルールが見つかりませんでした。指定した ID が正しいか、またはルールが実際に存在するか確認してください",
     "rule_already_exists": "このドメインはすでに使用されています。別のドメインでもう一度お試しください",
-    "rule_claim_required": "このドメインはすでに別のプロジェクトで使用されています。ドメインを要求するには、プロジェクト ID を値とする TXT レコード _appwrite. を追加してください",
+    "rule_claim_required": "このドメインはすでに別のプロジェクトで使用されています。ドメインを要求するには、プロジェクト ID を値とする TXT レコード _appwrite.<domain> を追加してください",
     "rule_verification_failed": "ドメインの検証に失敗しました。DNS レコードが正しいか確認して、もう一度お試しください",
     "project_smtp_config_invalid": "指定された SMTP 設定が無効です。設定値を確認して、もう一度お試しください",
     "project_template_default_deletion": "デフォルトのテンプレートは削除できません。テンプレートの変更をリセットしようとしている場合は、すでにリセット済みのため、このエラーは無視して問題ありません",

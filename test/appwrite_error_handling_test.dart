@@ -67,6 +67,20 @@ void main() {
       }
     });
 
+    test('rule_claim_required names the TXT record in every locale', () {
+      expect(AppwriteErrorHandling.supportedLocales, hasLength(16));
+      for (final locale in AppwriteErrorHandling.supportedLocales) {
+        handling.locale = locale;
+        final message = handling.appLocalizations.rule_claim_required;
+        expect(message, contains('_appwrite.<domain>'), reason: '$locale');
+        expect(
+          message,
+          arb(locale.languageCode)['rule_claim_required'],
+          reason: '$locale',
+        );
+      }
+    });
+
     testWidgets('delegate follows the app locale', (tester) async {
       await tester.pumpWidget(
         Localizations(

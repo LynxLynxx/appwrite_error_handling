@@ -995,7 +995,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'Domena jest już używana przez inny projekt. Aby ją przejąć, dodaj rekord TXT _appwrite. z ID projektu jako wartością';
+      'Domena jest już używana przez inny projekt. Aby ją przejąć, dodaj rekord TXT _appwrite.<domain> z ID projektu jako wartością';
 
   @override
   String get rule_verification_failed =>

@@ -255,7 +255,7 @@
     "rule_resource_not_found": "Recurso não foi encontrado. Por favor, verifique se o resourceId e resourceType estão corretos ou se o recurso realmente existe",
     "rule_not_found": "Regra com o ID solicitado não foi encontrada. Por favor, verifique se o ID fornecido está correto ou se a regra realmente existe",
     "rule_already_exists": "Domínio já está sendo usado. Por favor, tente novamente com um domínio diferente",
-    "rule_claim_required": "O domínio já é usado por outro projeto. Adicione um registro TXT _appwrite. com o ID do seu projeto como valor para reivindicar o domínio",
+    "rule_claim_required": "O domínio já é usado por outro projeto. Adicione um registro TXT _appwrite.<domain> com o ID do seu projeto como valor para reivindicar o domínio",
     "rule_verification_failed": "Verificação de domínio falhou. Por favor, verifique se seus registros DNS estão corretos e tente novamente",
     "project_smtp_config_invalid": "Configuração SMTP fornecida é inválida. Por favor, verifique os valores configurados e tente novamente",
     "project_template_default_deletion": "Você não pode excluir o modelo padrão. Se você está tentando redefinir suas alterações de modelo, você pode ignorar este erro, pois ele já foi redefinido",

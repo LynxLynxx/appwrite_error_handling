@@ -893,7 +893,7 @@ class AppwriteErrorLocalizationsJa extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'このドメインはすでに別のプロジェクトで使用されています。ドメインを要求するには、プロジェクト ID を値とする TXT レコード _appwrite. を追加してください';
+      'このドメインはすでに別のプロジェクトで使用されています。ドメインを要求するには、プロジェクト ID を値とする TXT レコード _appwrite.<domain> を追加してください';
 
   @override
   String get rule_verification_failed =>

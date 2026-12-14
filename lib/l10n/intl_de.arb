@@ -255,7 +255,7 @@
     "rule_resource_not_found": "Ressource konnte nicht gefunden werden. Bitte überprüfen Sie, ob die resourceId und der resourceType korrekt sind oder ob die Ressource tatsächlich existiert",
     "rule_not_found": "Regel mit der angeforderten ID konnte nicht gefunden werden. Bitte überprüfen Sie, ob die angegebene ID korrekt ist oder ob die Regel tatsächlich existiert",
     "rule_already_exists": "Domain wird bereits verwendet. Bitte versuchen Sie es erneut mit einer anderen Domain",
-    "rule_claim_required": "Die Domain wird bereits von einem anderen Projekt verwendet. Füge einen TXT-Eintrag _appwrite. mit deiner Projekt-ID als Wert hinzu, um die Domain zu beanspruchen",
+    "rule_claim_required": "Die Domain wird bereits von einem anderen Projekt verwendet. Füge einen TXT-Eintrag _appwrite.<domain> mit deiner Projekt-ID als Wert hinzu, um die Domain zu beanspruchen",
     "rule_verification_failed": "Die Domain-Verifizierung ist fehlgeschlagen. Bitte überprüfen Sie, ob Ihre DNS-Einträge korrekt sind, und versuchen Sie es erneut",
     "project_smtp_config_invalid": "Die angegebene SMTP-Konfiguration ist ungültig. Bitte überprüfen Sie die konfigurierten Werte und versuchen Sie es erneut",
     "project_template_default_deletion": "Sie können die Standardvorlage nicht löschen. Wenn Sie versuchen, Ihre Vorlagenänderungen zurückzusetzen, können Sie diesen Fehler ignorieren, da er bereits zurückgesetzt wurde",

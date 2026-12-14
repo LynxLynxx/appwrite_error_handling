@@ -1,7 +1,9 @@
 /// Turns an Appwrite server error description into the English ARB message:
-/// no HTML tags, no ` '%s'` placeholders, single spaces, no trailing period.
+/// no HTML anchors, no ` '%s'` placeholders, single spaces, no trailing period.
 String cleanDescription(String description) => description
-    .replaceAll(RegExp('<[^>]+>'), '')
+    // Anchors are the only markup upstream uses. Anything else in angle
+    // brackets is text, such as the `<domain>` in `_appwrite.<domain>`.
+    .replaceAll(RegExp(r'</?a(\s[^>]*)?>'), '')
     .replaceAll(" '%s'", '')
     // user_oauth2_provider_failure: the only description whose placeholders
     // cannot simply be dropped.

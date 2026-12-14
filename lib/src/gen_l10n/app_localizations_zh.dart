@@ -826,7 +826,7 @@ class AppwriteErrorLocalizationsZh extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      '该域名已被其他项目使用。请添加 TXT 记录 _appwrite.，并将项目 ID 作为值，以认领该域名';
+      '该域名已被其他项目使用。请添加 TXT 记录 _appwrite.<domain>，并将项目 ID 作为值，以认领该域名';
 
   @override
   String get rule_verification_failed => '域名验证失败。请检查您的 DNS 记录是否正确，并重试';

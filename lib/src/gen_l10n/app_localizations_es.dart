@@ -1007,7 +1007,7 @@ class AppwriteErrorLocalizationsEs extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'El dominio ya lo usa otro proyecto. Añade un registro TXT _appwrite. con el ID de tu proyecto como valor para reclamar el dominio';
+      'El dominio ya lo usa otro proyecto. Añade un registro TXT _appwrite.<domain> con el ID de tu proyecto como valor para reclamar el dominio';
 
   @override
   String get rule_verification_failed =>

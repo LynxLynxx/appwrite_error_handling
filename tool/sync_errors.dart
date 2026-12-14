@@ -109,7 +109,7 @@ Future<void> main(List<String> args) async {
   File(_template).writeAsStringSync(
       '${const JsonEncoder.withIndent('    ').convert(arb)}\n');
   stdout.writeln('\nWrote $_template. Translate the missing keys, then run: '
-      'flutter gen-l10n && dart run tool/generate_resolver.dart');
+      'dart run tool/generate_resolver.dart');
 }
 
 /// Maps each error type (lowercase) to its cleaned English description.

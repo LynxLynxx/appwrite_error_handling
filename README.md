@@ -42,6 +42,8 @@ MaterialApp(
 AppwriteErrorHandling.instance.locale = const Locale('pl');
 ```
 
+`GlobalMaterialLocalizations` is not part of this package: your app must depend on [`material_ui`](https://pub.dev/packages/material_ui) (`flutter pub add material_ui`, as the example app does) and import `package:material_ui/material_ui.dart`. On Flutter versions before `material_ui`, depend on `flutter_localizations` from the SDK instead.
+
 Unsupported languages fall back to English. Only the language code is used, so `pt_BR` resolves to `pt`.
 
 > The `appwrite` package exports its own `Locale` service. If it clashes with Flutter's `Locale`, import it with `import 'package:appwrite/appwrite.dart' hide Locale;`.
@@ -121,8 +123,8 @@ Planned work is tracked in [issues](https://github.com/LynxLynxx/appwrite_error_
 
 Questions, bugs and bad translations: please open an issue in the [repository](https://github.com/LynxLynxx/appwrite_error_handling/issues). Pull requests are welcome.
 
-Messages live in `lib/l10n/intl_<lang>.arb`; `intl_en.arb` is the template. After editing, regenerate:
+Messages live in `lib/l10n/intl_<lang>.arb`; `intl_en.arb` is the template. After editing, regenerate with this one command (it runs `flutter gen-l10n` for you; do not run that yourself):
 
 ```sh
-flutter gen-l10n && dart run tool/generate_resolver.dart
+dart run tool/generate_resolver.dart
 ```

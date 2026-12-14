@@ -17,7 +17,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get project_unknown =>
-      'ID projektu jest nieobecne lub nieprawidłowe. Sprawdź wartość nagłówka X-Appwrite-Project, aby upewnić się, że używane jest prawidłowe ID projektu';
+      'Brak ID projektu lub jest ono nieprawidłowe. Sprawdź wartość nagłówka X-Appwrite-Project, aby upewnić się, że używane jest prawidłowe ID projektu';
 
   @override
   String get team_invite_already_exists =>
@@ -29,7 +29,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get typeError =>
-      'Przepraszamy, wystąpił błąd podczas przetwarzania Twojego żądania. Wygląda na to, że obiektu nie można przekonwertować na oczekiwaną klasę lub model. Sprawdź swoje dane wejściowe i spróbuj ponownie';
+      'Przepraszamy, wystąpił błąd podczas przetwarzania twojego żądania. Wygląda na to, że obiektu nie udało się przekonwertować na oczekiwaną klasę lub model. Sprawdź wprowadzone dane i spróbuj ponownie';
 
   @override
   String get client_network_error =>
@@ -48,7 +48,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get general_unknown =>
-      'Wystąpił nieznany błąd. Sprawdź dzienniki, aby uzyskać więcej informacji';
+      'Wystąpił nieznany błąd. Sprawdź logi, aby uzyskać więcej informacji';
 
   @override
   String get general_mock =>
@@ -63,7 +63,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get general_unknown_origin =>
-      'Żądanie pochodzi z nieznanego źródła. Jeśli ufasz tej domenie, umieść ją na liście zaufanych platform w konsoli Appwrite';
+      'Żądanie pochodzi z nieznanego źródła (origin). Jeśli ufasz tej domenie, dodaj ją jako zaufaną platformę w konsoli Appwrite';
 
   @override
   String get general_api_disabled =>
@@ -79,7 +79,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get general_rate_limit_exceeded =>
-      'Przekroczono limit żądań dla bieżącego punktu końcowego. Spróbuj ponownie po pewnym czasie';
+      'Przekroczono limit żądań. Spróbuj ponownie za chwilę';
 
   @override
   String get general_resource_locked =>
@@ -87,19 +87,19 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get general_smtp_disabled =>
-      'SMTP jest wyłączone w twojej instancji Appwrite. Dowiedz się więcej o konfigurowaniu SMTP w naszej dokumentacji';
+      'Usługa SMTP jest wyłączona w twojej instancji Appwrite. Więcej o konfiguracji SMTP dowiesz się z dokumentacji';
 
   @override
   String get general_phone_disabled =>
-      'Dostawca telefonu nie jest skonfigurowany. Sprawdź zmienną środowiskową _APP_SMS_PROVIDER swojego serwera Appwrite';
+      'Dostawca SMS nie jest skonfigurowany. Sprawdź zmienną środowiskową _APP_SMS_PROVIDER na serwerze Appwrite';
 
   @override
   String get general_pwned_passwords_unavailable =>
-      'Nie udało się połączyć z usługą wycieków haseł, więc nie można zweryfikować hasła. Spróbuj ponownie później';
+      'Nie udało się połączyć z usługą sprawdzającą wycieki haseł, więc nie można zweryfikować hasła. Spróbuj ponownie później';
 
   @override
   String get general_cache_unavailable =>
-      'Pamięć podręczna nie potwierdziła zmian z tego żądania, więc mogły one zostać zastosowane lub nie. Przed ponowieniem odczytaj ponownie dotknięte zasoby';
+      'Pamięć podręczna nie potwierdziła zmian z tego żądania, więc mogły one zostać zastosowane lub nie. Zanim ponowisz żądanie, odczytaj ponownie zasoby, których dotyczyło';
 
   @override
   String get general_embedding_unavailable =>
@@ -111,7 +111,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get general_argument_invalid =>
-      'Żądanie zawiera jeden lub więcej nieprawidłowych argumentów. Zapoznaj się z dokumentacją punktu końcowego';
+      'Żądanie zawiera jeden lub więcej nieprawidłowych argumentów. Zapoznaj się z dokumentacją endpointu';
 
   @override
   String get general_attribute_query_limit_exceeded =>
@@ -162,7 +162,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get general_invalid_phone =>
-      'Wartość musi być prawidłowym numerem telefonu. Podaj numer z wiodącym znakiem \'+\' i numerem kierunkowym kraju, np. +16175551212';
+      'Wartość musi być prawidłowym numerem telefonu. Podaj numer ze znakiem \'+\' i kodem kraju na początku, np. +48600123456';
 
   @override
   String get general_region_access_denied =>
@@ -193,30 +193,30 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Użytkownik z takim samym identyfikatorem, adresem e-mail lub numerem telefonu już istnieje w tym projekcie';
 
   @override
-  String get user_blocked => 'Bieżący użytkownik został zablokowany';
+  String get user_blocked => 'To konto zostało zablokowane';
 
   @override
   String get user_invalid_token => 'Podany w żądaniu token jest nieprawidłowy';
 
   @override
   String get user_password_reset_required =>
-      'Bieżący użytkownik wymaga zresetowania hasła';
+      'Wymagane jest zresetowanie hasła do tego konta';
 
   @override
   String get user_email_not_whitelisted =>
-      'Rejestracja w Konsoli jest ograniczona do określonych adresów e-mail. Skontaktuj się z administratorem, aby uzyskać więcej informacji';
+      'Rejestracja w konsoli jest ograniczona do określonych adresów e-mail. Skontaktuj się z administratorem, aby uzyskać więcej informacji';
 
   @override
   String get user_invalid_code =>
-      'Określony kod jest nieprawidłowy. Skontaktuj się z administratorem, aby uzyskać więcej informacji';
+      'Podany kod jest nieprawidłowy. Skontaktuj się z administratorem, aby uzyskać więcej informacji';
 
   @override
   String get user_ip_not_whitelisted =>
-      'Rejestracja w Konsoli jest ograniczona do określonych adresów IP. Skontaktuj się z administratorem, aby uzyskać więcej informacji';
+      'Rejestracja w konsoli jest ograniczona do określonych adresów IP. Skontaktuj się z administratorem, aby uzyskać więcej informacji';
 
   @override
   String get user_invalid_credentials =>
-      'Nieprawidłowe poświadczenia. Sprawdź poprawność adresu e-mail i hasła';
+      'Nieprawidłowe dane logowania. Sprawdź adres e-mail i hasło';
 
   @override
   String get user_anonymous_console_prohibited =>
@@ -227,15 +227,14 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Utworzenie sesji jest niedozwolone, gdy istnieje aktywna sesja';
 
   @override
-  String get user_not_found =>
-      'Nie można znaleźć użytkownika o żądanym identyfikatorze';
+  String get user_not_found => 'Nie znaleziono użytkownika o podanym ID';
 
   @override
   String get user_email_not_found => 'Nie znaleziono adresu e-mail użytkownika';
 
   @override
   String get user_email_already_exists =>
-      'Użytkownik o takim samym adresie e-mail już istnieje w bieżącym projekcie';
+      'Konto z tym adresem e-mail już istnieje';
 
   @override
   String get user_email_disposable =>
@@ -247,7 +246,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get user_email_not_canonical =>
-      'Ten adres e-mail musi już być w postaci kanonicznej. Usuń aliasy, tagi lub warianty specyficzne dla dostawcy i spróbuj ponownie';
+      'Podaj adres e-mail w podstawowej postaci. Usuń aliasy, tagi (np. +tag) i inne warianty specyficzne dla dostawcy, a następnie spróbuj ponownie';
 
   @override
   String get user_email_not_corporate =>
@@ -255,7 +254,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get user_password_mismatch =>
-      'Hasła nie pasują. Sprawdź hasło i potwierdź hasło';
+      'Hasła nie są takie same. Sprawdź hasło i jego powtórzenie';
 
   @override
   String get password_recently_used =>
@@ -263,7 +262,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get password_personal_data =>
-      'Hasło, którego próbujesz użyć, zawiera odniesienia do twojego imienia, e-maila, telefonu lub identyfikatora użytkownika. Ze względów bezpieczeństwa wybierz inne hasło i spróbuj ponownie';
+      'Hasło, którego próbujesz użyć, zawiera twoje imię, adres e-mail, numer telefonu lub identyfikator użytkownika. Ze względów bezpieczeństwa wybierz inne hasło i spróbuj ponownie';
 
   @override
   String get password_pwned =>
@@ -283,11 +282,11 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get user_identity_not_found =>
-      'Nie można znaleźć tożsamości. Zaloguj się za pomocą dostawcy OAuth, aby najpierw utworzyć tożsamość';
+      'Nie można znaleźć tożsamości. Najpierw zaloguj się przez dostawcę OAuth, aby ją utworzyć';
 
   @override
   String get user_unauthorized =>
-      'Bieżący użytkownik nie jest upoważniony do wykonania żądanej akcji';
+      'Bieżący użytkownik nie ma uprawnień do wykonania tej operacji';
 
   @override
   String get user_auth_method_unsupported =>
@@ -295,7 +294,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get user_phone_already_exists =>
-      'Użytkownik o takim samym numerze telefonu już istnieje w bieżącym projekcie';
+      'Konto z tym numerem telefonu już istnieje';
 
   @override
   String get user_recovery_codes_already_exists =>
@@ -323,7 +322,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get user_passkey_invalid =>
-      'Nie udało się zweryfikować poświadczenia klucza dostępu (passkey). Rozpocznij proces od nowa i spróbuj ponownie';
+      'Nie udało się zweryfikować poświadczenia klucza dostępu (passkey). Rozpocznij proces od nowa';
 
   @override
   String get user_recovery_codes_not_found =>
@@ -335,14 +334,14 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get user_authenticator_last_factor =>
-      'To ostatni zweryfikowany składnik użytkownika z włączonym MFA. Wyłącz MFA przed jego usunięciem';
+      'Ta aplikacja uwierzytelniająca jest ostatnim zweryfikowanym składnikiem uwierzytelniania, a MFA jest włączone. Wyłącz MFA, zanim ją usuniesz';
 
   @override
   String get user_phone_not_found =>
-      'Aktualny użytkownik nie ma numeru telefonu powiązanego z kontem';
+      'Bieżący użytkownik nie ma numeru telefonu powiązanego z kontem';
 
   @override
-  String get user_missing_id => 'Brakujące identyfikatory od dostawcy OAuth2';
+  String get user_missing_id => 'Brak identyfikatora od dostawcy OAuth2';
 
   @override
   String get user_more_factors_required =>
@@ -350,7 +349,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get user_challenge_required =>
-      'Do wykonania tej czynności wymagane jest niedawno zakończone sukcesem potwierdzenie (challenge). Potwierdzenie jest uznawane za aktualne przez 5 minut';
+      'Ta czynność wymaga niedawnej, pomyślnie zakończonej weryfikacji (challenge). Weryfikacja jest ważna przez 5 minut';
 
   @override
   String get user_oauth2_bad_request =>
@@ -377,23 +376,23 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get user_email_not_verified =>
-      'Adres e-mail użytkownika nie jest zweryfikowany';
+      'Adres e-mail nie jest jeszcze zweryfikowany';
 
   @override
   String get user_email_already_verified =>
-      'Adres e-mail użytkownika jest już zweryfikowany';
+      'Adres e-mail jest już zweryfikowany';
 
   @override
   String get user_phone_not_verified =>
-      'Numer telefonu użytkownika nie jest zweryfikowany';
+      'Numer telefonu nie jest jeszcze zweryfikowany';
 
   @override
   String get user_phone_already_verified =>
-      'Numer telefonu użytkownika jest już zweryfikowany';
+      'Numer telefonu jest już zweryfikowany';
 
   @override
   String get user_deletion_prohibited =>
-      'Usuwanie użytkowników z aktywnymi członkostwami jest niedozwolone. Przed usunięciem konta usuń wszystkie potwierdzone członkostwa';
+      'Nie można usunąć konta, które ma aktywne członkostwa w zespołach. Przed usunięciem konta usuń wszystkie potwierdzone członkostwa';
 
   @override
   String get user_target_not_found => 'Nie znaleziono celu (target)';
@@ -423,12 +422,10 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Efemeryczny klucz API wygasł. Nie używaj efemerycznych kluczy API dłużej niż trwa wykonanie';
 
   @override
-  String get team_not_found =>
-      'Nie można znaleźć zespołu o żądanym identyfikatorze';
+  String get team_not_found => 'Nie znaleziono zespołu o podanym ID';
 
   @override
-  String get team_invite_not_found =>
-      'Nie można znaleźć żądanego zaproszenia do zespołu';
+  String get team_invite_not_found => 'Nie znaleziono zaproszenia do zespołu';
 
   @override
   String get team_invalid_secret =>
@@ -436,7 +433,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get team_membership_mismatch =>
-      'Identyfikator członkostwa nie należy do identyfikatora zespołu';
+      'Członkostwo o podanym ID nie należy do tego zespołu';
 
   @override
   String get team_invite_mismatch =>
@@ -451,8 +448,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Zasób o podanym ID już istnieje. Wybierz inne ID i spróbuj ponownie';
 
   @override
-  String get membership_not_found =>
-      'Nie można znaleźć członkostwa o żądanym identyfikatorze';
+  String get membership_not_found => 'Nie znaleziono członkostwa o podanym ID';
 
   @override
   String get membership_already_exists =>
@@ -479,14 +475,14 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get avatar_image_not_found =>
-      'Podany obraz nie został znaleziony pod danym adresem URL';
+      'Nie znaleziono obrazu pod podanym adresem URL';
 
   @override
   String get avatar_remote_url_failed =>
-      'Nie udało się pobrać awatara z podanego adresu URL';
+      'Nie udało się pobrać favikony z podanego adresu URL';
 
   @override
-  String get avatar_icon_not_found => 'Nie znaleziono awatara';
+  String get avatar_icon_not_found => 'Nie znaleziono żądanej favikony';
 
   @override
   String get avatar_svg_sanitization_failed =>
@@ -494,7 +490,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get storage_file_already_exists =>
-      'Plik przechowywania o żądanym identyfikatorze już istnieje';
+      'Plik o podanym ID już istnieje w magazynie';
 
   @override
   String get storage_file_not_found => 'Żądany plik nie został znaleziony';
@@ -504,11 +500,11 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Nie znaleziono żądanego urządzenia pamięci masowej';
 
   @override
-  String get storage_file_empty => 'Pusty plik przesłany do punktu końcowego';
+  String get storage_file_empty => 'Do endpointu przesłano pusty plik';
 
   @override
   String get storage_file_type_unsupported =>
-      'Podane rozszerzenie pliku nie jest obsługiwane';
+      'Rozszerzenie tego pliku nie jest obsługiwane';
 
   @override
   String get storage_image_resolution_exceeded =>
@@ -524,11 +520,10 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get storage_bucket_already_exists =>
-      'Bucket magazynu o podanym ID już istnieje. Spróbuj ponownie z innym ID lub użyj ID.unique(), aby wygenerować unikalne ID';
+      'Bucket o podanym ID już istnieje. Spróbuj ponownie z innym ID lub użyj ID.unique(), aby wygenerować unikalne ID';
 
   @override
-  String get storage_bucket_not_found =>
-      'Bucket pamięci masowej z żądanym ID nie został znaleziony';
+  String get storage_bucket_not_found => 'Nie znaleziono bucketu o podanym ID';
 
   @override
   String get storage_invalid_content_range =>
@@ -574,7 +569,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get provider_contribution_conflict =>
-      'Dostęp zewnętrzny jest już autoryzowany';
+      'Zewnętrzny wkład (contribution) jest już zatwierdzony';
 
   @override
   String get general_provider_failure =>
@@ -586,7 +581,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get function_runtime_unsupported =>
-      'Podane środowisko wykonawcze jest nieaktywne lub nieobsługiwane. Sprawdź wartość zmiennej środowiskowej _APP_FUNCTIONS_RUNTIMES';
+      'Żądane środowisko uruchomieniowe (runtime) jest nieaktywne lub nieobsługiwane. Sprawdź wartość zmiennej środowiskowej _APP_FUNCTIONS_RUNTIMES';
 
   @override
   String get function_already_exists =>
@@ -594,7 +589,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get function_entrypoint_missing =>
-      'Brak punktu wejścia (entrypoint) dla Twojej funkcji Appwrite. Podaj go podczas wdrażania lub zaktualizuj w ustawieniach funkcji: \"Settings\" > \"Configuration\" > \"Entrypoint\"';
+      'Brak punktu wejścia (entrypoint) funkcji Appwrite. Podaj go podczas wdrażania lub zaktualizuj w ustawieniach funkcji: \"Settings\" > \"Configuration\" > \"Entrypoint\"';
 
   @override
   String get function_synchronous_timeout =>
@@ -628,15 +623,15 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Nie znaleziono szablonu witryny o podanym ID';
 
   @override
-  String get build_not_found => 'Budowa o podanym ID nie została znaleziona';
+  String get build_not_found => 'Nie znaleziono builda o podanym ID';
 
   @override
   String get build_not_ready =>
-      'Budowa o podanym identyfikatorze jest tworzona i nie jest jeszcze gotowa do wykonania';
+      'Build o podanym ID jest w trakcie budowania i nie jest jeszcze gotowy do wykonania';
 
   @override
   String get build_in_progress =>
-      'Budowa o podanym ID jest w toku. Proszę poczekać przed ponowną próbą';
+      'Build o podanym ID jest już w toku. Poczekaj przed ponowną próbą';
 
   @override
   String get build_already_completed =>
@@ -662,8 +657,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Rozmiar pliku wdrożenia jest nieprawidłowy lub przekracza maksymalny dozwolony rozmiar. Sprawdź plik lub wartość zmiennej środowiskowej _APP_COMPUTE_SIZE_LIMIT';
 
   @override
-  String get execution_not_found =>
-      'Wykonanie z żądanym ID nie zostało znalezione';
+  String get execution_not_found => 'Nie znaleziono wykonania o podanym ID';
 
   @override
   String get execution_in_progress =>
@@ -700,8 +694,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Zapytanie obliczyło wartość spoza zakresu, który może reprezentować baza danych. Spróbuj zawęzić zapytanie lub agregować inny atrybut/kolumnę';
 
   @override
-  String get collection_not_found =>
-      'Kolekcja z żądanym ID nie została znaleziona';
+  String get collection_not_found => 'Nie znaleziono kolekcji o podanym ID';
 
   @override
   String get collection_already_exists =>
@@ -715,8 +708,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Tabela o podanym ID już istnieje. Spróbuj ponownie z innym ID lub użyj ID.unique(), aby wygenerować unikalne ID';
 
   @override
-  String get document_not_found =>
-      'Dokument z żądanym ID nie został znaleziony';
+  String get document_not_found => 'Nie znaleziono dokumentu o podanym ID';
 
   @override
   String get document_invalid_structure =>
@@ -744,7 +736,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get document_delete_restricted =>
-      'Dokument nie może zostać usunięty, ponieważ jest on referencjonowany przez inny dokument';
+      'Nie można usunąć dokumentu, ponieważ odwołuje się do niego inny dokument';
 
   @override
   String get row_not_found => 'Nie znaleziono wiersza o podanym ID';
@@ -781,7 +773,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get attribute_unknown =>
-      'Atrybut wymagany dla indeksu nie został znaleziony. Sprawdź, czy wszystkie atrybuty są w stanie dostępnym';
+      'Nie znaleziono atrybutu wymaganego przez indeks. Upewnij się, że wszystkie atrybuty mają status dostępny (available)';
 
   @override
   String get attribute_not_available =>
@@ -793,11 +785,11 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get attribute_default_unsupported =>
-      'Nie można ustawić wartości domyślnych dla tablic lub atrybutów wymaganych';
+      'Nie można ustawić wartości domyślnych dla atrybutów tablicowych ani wymaganych';
 
   @override
   String get attribute_already_exists =>
-      'Atrybut o podanym kluczu już istnieje. Klucze atrybutów muszą być unikalne, spróbuj ponownie z innym kluczem';
+      'Atrybut o podanym kluczu już istnieje. Klucze atrybutów muszą być unikalne. Spróbuj ponownie z innym kluczem';
 
   @override
   String get attribute_limit_exceeded =>
@@ -826,7 +818,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get column_unknown =>
-      'Nie znaleziono kolumny wymaganej przez indeks. Upewnij się, że wszystkie kolumny są w stanie dostępnym (available)';
+      'Nie znaleziono kolumny wymaganej przez indeks. Upewnij się, że wszystkie kolumny mają status dostępny (available)';
 
   @override
   String get column_not_available =>
@@ -842,7 +834,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get column_already_exists =>
-      'Kolumna o podanym kluczu już istnieje. Klucze kolumn muszą być unikalne, spróbuj ponownie z innym kluczem';
+      'Kolumna o podanym kluczu już istnieje. Klucze kolumn muszą być unikalne. Spróbuj ponownie z innym kluczem';
 
   @override
   String get column_limit_exceeded =>
@@ -893,7 +885,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Indeks o podanym kluczu już istnieje. Spróbuj ponownie z innym kluczem';
 
   @override
-  String get column_index_invalid => 'Nieprawidłowy indeks';
+  String get column_index_invalid => 'Indeks jest nieprawidłowy';
 
   @override
   String get column_index_dependency =>
@@ -920,11 +912,11 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get transaction_conflict =>
-      'Transakcja ma konflikt. Rozwiąż konflikt i spróbuj ponownie';
+      'W transakcji wystąpił konflikt. Rozwiąż go i spróbuj ponownie';
 
   @override
   String get transaction_limit_exceeded =>
-      'Przekroczono maksymalną liczbę operacji na transakcję';
+      'Przekroczono maksymalną liczbę operacji w jednej transakcji';
 
   @override
   String get transaction_not_ready =>
@@ -932,7 +924,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get project_not_found =>
-      'Nie można znaleźć projektu o żądanym ID. Sprawdź wartość nagłówka X-Appwrite-Project, aby upewnić się, że używane jest prawidłowe ID projektu';
+      'Nie znaleziono projektu o podanym ID. Sprawdź wartość nagłówka X-Appwrite-Project, aby upewnić się, że używane jest prawidłowe ID projektu';
 
   @override
   String get transfer_not_found => 'Nie znaleziono transferu o podanym ID';
@@ -966,15 +958,15 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get project_provider_unsupported =>
-      'Wybrany dostawca OAuth jest nieobsługiwany. Sprawdź dokumentację Utwórz sesję OAuth2, aby uzyskać pełną listę obsługiwanych dostawców OAuth';
+      'Wybrany dostawca OAuth nie jest obsługiwany. Pełną listę obsługiwanych dostawców OAuth znajdziesz w dokumentacji Create OAuth2 Session';
 
   @override
   String get project_invalid_success_url =>
-      'Nieprawidłowy adres URL przekierowania dla sukcesu OAuth';
+      'Nieprawidłowy adres URL przekierowania po udanym logowaniu OAuth';
 
   @override
   String get project_invalid_failure_url =>
-      'Nieprawidłowy adres URL przekierowania dla błędu OAuth';
+      'Nieprawidłowy adres URL przekierowania po nieudanym logowaniu OAuth';
 
   @override
   String get project_reserved_project =>
@@ -990,19 +982,19 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get router_host_not_found =>
-      'Host nie jest zaufany. Może się tak dziać, ponieważ nie skonfigurowałeś domeny niestandardowej. Najpierw dodaj niestandardową domenę do projektu i spróbuj ponownie';
+      'Host nie jest zaufany. Może to wynikać z braku skonfigurowanej domeny niestandardowej. Najpierw dodaj domenę niestandardową do projektu i spróbuj ponownie';
 
   @override
   String get router_domain_not_configured =>
-      '_APP_DOMAIN, _APP_DOMAIN_TARGET i _APP_DOMAIN_FUNCTIONS zmienne środowiskowe nie zostały skonfigurowane. Skonfiguruj zmienne środowiskowe domeny przed uzyskaniem dostępu do Konsoli Appwrite za pośrednictwem dowolnego adresu IP lub nazwy hosta innej niż localhost. Wartość ta może być adresem IP, takim jak 203.0.113.0 lub nazwą hosta, taką jak przykład.com';
+      'Zmienne środowiskowe _APP_DOMAIN, _APP_DOMAIN_TARGET i _APP_DOMAIN_FUNCTIONS nie zostały skonfigurowane. Skonfiguruj zmienne środowiskowe domeny, zanim połączysz się z konsolą Appwrite przez adres IP lub nazwę hosta inną niż localhost. Wartością może być adres IP, np. 203.0.113.0, lub nazwa hosta, np. example.com';
 
   @override
   String get rule_resource_not_found =>
-      'Nie można znaleźć zasobu. Sprawdź, czy resourceId i resourceType są poprawne lub czy zasób rzeczywiście istnieje';
+      'Nie można znaleźć zasobu. Sprawdź, czy resourceId i resourceType są poprawne i czy zasób rzeczywiście istnieje';
 
   @override
   String get rule_not_found =>
-      'Nie można znaleźć reguły o żądanym ID. Sprawdź, czy podane ID jest poprawne lub czy reguła rzeczywiście istnieje';
+      'Nie znaleziono reguły o podanym ID. Sprawdź, czy podane ID jest poprawne i czy reguła rzeczywiście istnieje';
 
   @override
   String get rule_already_exists =>
@@ -1014,7 +1006,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get rule_verification_failed =>
-      'Weryfikacja domeny nie powiodła się. Sprawdź, czy Twoje wpisy DNS są poprawne i spróbuj ponownie';
+      'Weryfikacja domeny nie powiodła się. Sprawdź, czy rekordy DNS są poprawne, i spróbuj ponownie';
 
   @override
   String get project_smtp_config_invalid =>
@@ -1029,7 +1021,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Żądany region jest nieaktywny lub nieobsługiwany. Sprawdź wartość zmiennej środowiskowej _APP_REGIONS';
 
   @override
-  String get webhook_not_found => 'Nie można znaleźć webhooku o żądanym ID';
+  String get webhook_not_found => 'Nie znaleziono webhooka o podanym ID';
 
   @override
   String get webhook_already_exists =>
@@ -1056,7 +1048,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get monitor_resource_not_found =>
-      'Nie znaleziono w tym projekcie zasobu, który monitoruje monitor';
+      'Nie znaleziono w tym projekcie zasobu obserwowanego przez monitor';
 
   @override
   String get alert_not_found => 'Nie znaleziono alertu o podanym ID';
@@ -1082,7 +1074,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
       'Krok wskazuje użytkownika, który nie jest członkiem organizacji';
 
   @override
-  String get key_not_found => 'Nie można znaleźć klucza o żądanym ID';
+  String get key_not_found => 'Nie znaleziono klucza o podanym ID';
 
   @override
   String get key_already_exists =>
@@ -1090,10 +1082,10 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get key_creation_denied =>
-      'To żądanie nie może utworzyć ani zmienić klucza. JWT nie może tworzyć ani zmieniać kluczy, klucz API nie może utworzyć kolejnego zapisanego klucza API, a klucz nigdy nie przyznaje zakresów (scopes), których sam nie posiada, ani daty wygaśnięcia późniejszej niż jego własna. Uwierzytelnij się za pomocą sesji lub użyj endpointu kluczy efemerycznych, aby uzyskać krótkotrwały klucz w ramach uprawnień Twojego klucza';
+      'To żądanie nie może utworzyć ani zmienić klucza. JWT nie może tworzyć ani zmieniać kluczy, klucz API nie może utworzyć kolejnego zapisanego klucza API, a klucz nigdy nie przyznaje zakresów (scopes), których sam nie posiada, ani daty wygaśnięcia późniejszej niż jego własna. Uwierzytelnij się za pomocą sesji lub użyj endpointu kluczy efemerycznych, aby uzyskać krótkotrwały klucz w ramach uprawnień twojego klucza';
 
   @override
-  String get platform_not_found => 'Nie można znaleźć platformy o żądanym ID';
+  String get platform_not_found => 'Nie znaleziono platformy o podanym ID';
 
   @override
   String get platform_method_unsupported =>
@@ -1109,11 +1101,11 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get variable_already_exists =>
-      'Zmienna o tym samym identyfikatorze już istnieje w tym projekcie. Spróbuj ponownie użyć innego identyfikatora';
+      'Zmienna o tym samym ID już istnieje w tym projekcie. Spróbuj ponownie z innym ID';
 
   @override
   String get variable_cannot_unset_secret =>
-      'Zmiennych sekretnych nie można oznaczyć jako niesekretnych. Jeśli taki jest Twój zamiar, utwórz zmienną ponownie';
+      'Zmiennych sekretnych nie można oznaczyć jako niesekretnych. Jeśli taki jest twój zamiar, utwórz zmienną ponownie';
 
   @override
   String get variable_invalid_key =>
@@ -1400,5 +1392,5 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get message_missing_schedule =>
-      'Wiadomość nie może mieć statusu zaplanowanej bez harmonogramu';
+      'Wiadomość nie może mieć statusu „zaplanowana” bez harmonogramu';
 }

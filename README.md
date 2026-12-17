@@ -25,6 +25,7 @@ if (result case AppwriteError(:final failure)) showError(failure.userMessage);
 - **Safe to show:** `userMessage` is the detailed message for errors the user can act on (wrong password, rate limit, offline) and a generic one for everything else.
 - **Typed:** `switch` on `failure.type`, an `AppwriteErrorType` enum, instead of comparing strings.
 - **Your style:** `handleResult` (sealed `AppwriteResult`, convertible to any `Either` with `fold`) or `handleOrThrow` (exceptions).
+- **Signed-out check:** `failure.isUnauthenticated` tells you when to show the login screen.
 - **Crash reporting:** one `onFailure` hook for Crashlytics, Sentry or your own logging.
 - Works with every `appwrite` SDK from 13 to 29.
 
@@ -70,6 +71,7 @@ Every style gives you an `AppwriteFailure` with:
 - `translation`: the detailed localized message, for developers ([the difference](#what-to-show-usermessage-or-translation)),
 - `exception`: the original `AppwriteException`,
 - `type`: what went wrong as an `AppwriteErrorType`, to [`switch` on](#reacting-to-a-specific-error),
+- `isUnauthenticated`: whether the user has to [sign in](#signed-out-users),
 - `exceptionType` / `exceptionCode`: shortcuts to its raw type string and HTTP code,
 - `cause` / `stackTrace`: the object that was actually thrown (also for non-Appwrite errors) and where, for crash reporting. Both are ignored by `==`. An `AppwriteFailure` thrown by the request itself is passed on unchanged, so these stay as it was constructed.
 
@@ -164,15 +166,36 @@ AppwriteErrorHandling.instance.onFailure = (failure) {
 
 - It is called once for every failure created by `handleResult`, `handleOrThrow`, `handleResponse`, `handleVoidResponse` or `resolveFailure`. An `AppwriteFailure` that reaches a handler unchanged is not reported: one created by a handler was already reported, and one your own code built never is.
 - A callback that throws, or an `async` one whose future fails, is caught and logged; the handler's result is never affected.
-- **Without a callback**, failures go to the `dart:developer` log (name `appwrite_error_handling`, with the error and stack trace), except user-facing ones: a wrong password, a rate limit or a device that is offline writes nothing.
+- **Without a callback**, failures go to the `dart:developer` log (name `appwrite_error_handling`, with the error and stack trace), except user-facing ones and [signed-out users](#signed-out-users): a wrong password, a rate limit or a device that is offline writes nothing.
 - **With a callback**, you receive every failure, user-facing or not, and the default log is off. To keep expected errors out of your reports, filter them yourself:
 
 ```dart
 AppwriteErrorHandling.instance.onFailure = (failure) {
-  if (failure.isUserFacing) return; // expected errors: nothing to report
+  // Expected errors: nothing to report.
+  if (failure.isUserFacing || failure.isUnauthenticated) return;
   Sentry.captureException(failure.cause ?? failure.exception, stackTrace: failure.stackTrace);
 };
 ```
+
+### Signed-out users
+
+`account.get()` without a session fails with `general_unauthorized_scope`, the same type a signed-in user or an API key gets when a scope is missing. `failure.isUnauthenticated` tells them apart, so checking for a session at startup is one `switch`:
+
+```dart
+switch (await handleResult(() => account.get())) {
+  case AppwriteSuccess(:final value):
+    showHome(value);
+  case AppwriteError(:final failure) when failure.isUnauthenticated:
+    showLogin();
+  case AppwriteError(:final failure):
+    showError(failure.userMessage); // offline, server error, ...
+}
+```
+
+- It is true when the server refused the request because it came from a guest (no session, or an expired one), and for an invalid or expired JWT (`user_jwt_invalid`).
+- It is false for `user_unauthorized`: usually a signed-in user without permission. A guest can get that type, or a "not found" one, from requests guests are allowed to make, such as reading a document.
+- `userMessage` is still the generic message for these failures: check `isUnauthenticated` first.
+- `general_unauthorized_scope` is recognised by the role in the server's message (`role: guests`), which Appwrite has sent in this form since at least 1.3.
 
 ### Reacting to a specific error
 

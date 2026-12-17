@@ -22,11 +22,14 @@ void _log(String message, {Object? error, StackTrace? stackTrace}) =>
 
 /// Delivers a newly created [failure] to
 /// `AppwriteErrorHandling.instance.onFailure`, or, when none is set, logs
-/// it unless it is user-facing. Never throws.
+/// it unless it is user-facing or only says that nobody is signed in. Never
+/// throws.
 void reportFailure(AppwriteFailure failure) {
   final onFailure = AppwriteErrorHandling.instance.onFailure;
   if (onFailure == null) {
-    if (!failure.isUserFacing) _logDefault(failure);
+    if (!failure.isUserFacing && !failure.isUnauthenticated) {
+      _logDefault(failure);
+    }
     return;
   }
   void threw(Object error, StackTrace stackTrace) => logFailure(

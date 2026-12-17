@@ -35,7 +35,8 @@ class AppwriteErrorHandling {
   ///
   /// ```dart
   /// AppwriteErrorHandling.instance.onFailure = (failure) {
-  ///   if (failure.isUserFacing) return; // expected errors
+  ///   // Expected errors.
+  ///   if (failure.isUserFacing || failure.isUnauthenticated) return;
   ///   Sentry.captureException(
   ///     failure.cause ?? failure.exception,
   ///     stackTrace: failure.stackTrace,
@@ -50,8 +51,9 @@ class AppwriteErrorHandling {
   ///   callback returns, is logged and never changes the handler's result.
   /// - While this is null, a failure is written to the `dart:developer` log
   ///   (name `appwrite_error_handling`) unless it is user-facing
-  ///   ([AppwriteFailure.isUserFacing]), so expected errors such as a wrong
-  ///   password stay quiet. Setting a callback replaces that log.
+  ///   ([AppwriteFailure.isUserFacing]) or the user is signed out
+  ///   ([AppwriteFailure.isUnauthenticated]), so expected errors such as a
+  ///   wrong password stay quiet. Setting a callback replaces that log.
   void Function(AppwriteFailure failure)? onFailure;
 
   /// Your own wording for an error: return a message for `type` in

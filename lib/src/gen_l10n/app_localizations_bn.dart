@@ -190,7 +190,7 @@ class AppwriteErrorLocalizationsBn extends AppwriteErrorLocalizations {
 
   @override
   String get user_already_exists =>
-      'এই প্রকল্পে ইতিমধ্যেই একই আইডি, ইমেল বা ফোন নম্বর সহ একজন ব্যবহারকারী বিদ্যমান রয়েছে';
+      'এই তথ্য সহ একটি অ্যাকাউন্ট ইতিমধ্যেই বিদ্যমান রয়েছে। এর পরিবর্তে সাইন ইন করার চেষ্টা করুন';
 
   @override
   String get user_blocked => 'বর্তমান ব্যবহারকারীকে ব্লক করা হয়েছে';

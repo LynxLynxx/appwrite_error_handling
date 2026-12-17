@@ -189,7 +189,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get user_already_exists =>
-      'يوجد مستخدم بنفس المعرّف أو البريد الإلكتروني أو رقم الهاتف في هذا المشروع';
+      'يوجد حساب بهذه البيانات بالفعل. يرجى محاولة تسجيل الدخول بدلًا من ذلك';
 
   @override
   String get user_blocked => 'تم حظر المستخدم الحالي';

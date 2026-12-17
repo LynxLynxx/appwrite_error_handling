@@ -46,7 +46,7 @@
     "user_count_exceeded": "Das aktuelle Projekt hat die maximale Anzahl an Benutzern überschritten. Bitte überprüfe dein Benutzerlimit in der Appwrite-Konsole",
     "user_console_count_exceeded": "Die Registrierung in der Konsole ist eingeschränkt. Wende dich an einen Administrator, um die Einschränkungen zu ändern, indem _APP_CONSOLE_WHITELIST_ROOT auf \"disabled\" gesetzt wird",
     "user_jwt_invalid": "Das JWT-Token ist ungültig. Überprüfen Sie den Wert des X-Appwrite-JWT-Headers, um sicherzustellen, dass das richtige Token verwendet wird",
-    "user_already_exists": "Ein Benutzer mit derselben ID, E-Mail-Adresse oder Telefonnummer ist bereits in diesem Projekt vorhanden",
+    "user_already_exists": "Ein Konto mit diesen Angaben ist bereits vorhanden. Versuchen Sie stattdessen, sich anzumelden",
     "user_blocked": "Der aktuelle Nutzer wurde gesperrt",
     "user_invalid_token": "Ungültiges Token in der Anfrage übergeben",
     "user_password_reset_required": "Der aktuelle Benutzer benötigt eine Passwortzurücksetzung",

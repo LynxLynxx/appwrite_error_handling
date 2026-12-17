@@ -46,7 +46,7 @@
     "user_count_exceeded": "현재 프로젝트가 최대 사용자 수를 초과했습니다. Appwrite 콘솔에서 사용자 한도를 확인하세요",
     "user_console_count_exceeded": "콘솔 가입이 제한되어 있습니다. 관리자에게 문의하여 _APP_CONSOLE_WHITELIST_ROOT를 \"disabled\"로 설정하고 콘솔 가입 제한을 변경하세요",
     "user_jwt_invalid": "JWT 토큰이 올바르지 않습니다. X-Appwrite-JWT 헤더 값이 올바른 토큰인지 확인하세요",
-    "user_already_exists": "동일한 ID, 이메일 또는 전화번호를 가진 사용자가 이 프로젝트에 이미 있습니다",
+    "user_already_exists": "이 정보로 등록된 계정이 이미 있습니다. 로그인해 보세요",
     "user_blocked": "현재 사용자가 차단되었습니다",
     "user_invalid_token": "요청에 올바르지 않은 토큰이 전달되었습니다",
     "user_password_reset_required": "현재 사용자는 비밀번호를 재설정해야 합니다",

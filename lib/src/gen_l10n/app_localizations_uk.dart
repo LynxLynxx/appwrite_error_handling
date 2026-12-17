@@ -189,7 +189,7 @@ class AppwriteErrorLocalizationsUk extends AppwriteErrorLocalizations {
 
   @override
   String get user_already_exists =>
-      'Користувач із таким самим ідентифікатором, електронною поштою або телефоном уже існує в цьому проєкті';
+      'Обліковий запис із такими даними вже існує. Спробуйте увійти';
 
   @override
   String get user_blocked => 'Поточного користувача заблоковано';

@@ -1,6 +1,8 @@
 ## Unreleased
 * Added `AppwriteFailure.isUnauthenticated`: true when the user is signed out or the session expired (`general_unauthorized_scope` for a guest, which is what `account.get()` gives without a session), so an app can show its login screen. False for a signed-in user or an API key without the required scope or permission, and for an invalid JWT. `userMessage` is unchanged
 * Classes that `implements AppwriteFailure` (hand-written fakes) must add the new getter; subclasses (`extends`) and mocks are unaffected
+* `user_already_exists`, which `account.create` throws for an email that is already registered, has a message for end users in all 16 languages: "An account with these details already exists. Try signing in instead". Its type is now in `userFacingTypes`, so `userMessage` shows this text instead of the generic one and the default log no longer writes it. `translation` changes too
+* `tool/sync_errors.dart` keeps the English text of messages that are worded here on purpose
 
 ## 0.1.1
 * The example shows `failure.userMessage` instead of `translation`, as the README recommends

@@ -27,6 +27,26 @@ Map<String, String> _parse(String entries) =>
     parseErrors(exceptionPhp: _exception, errorsPhp: _file(entries));
 
 void main() {
+  group('keepRewordedText', () {
+    const key = 'user_already_exists';
+
+    test('keeps our text for a reworded key only', () {
+      final upstream = {key: 'Upstream', 'user_blocked': 'Upstream'};
+      keepRewordedText(upstream, {key: 'Ours', 'user_blocked': 'Ours'});
+      expect(upstream, {key: 'Ours', 'user_blocked': 'Upstream'});
+    });
+
+    test('does not hide a key that is new or removed upstream', () {
+      final upstream = {key: 'Upstream'};
+      keepRewordedText(upstream, {});
+      expect(upstream, {key: 'Upstream'});
+
+      final withoutKey = <String, String>{};
+      keepRewordedText(withoutKey, {key: 'Ours'});
+      expect(withoutKey, isEmpty);
+    });
+  });
+
   group('parseErrors', () {
     test('reads types and cleaned descriptions', () {
       final result = _parse('''

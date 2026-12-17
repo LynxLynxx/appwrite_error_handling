@@ -338,7 +338,7 @@ abstract class AppwriteErrorLocalizations {
   /// No description provided for @user_already_exists.
   ///
   /// In en, this message translates to:
-  /// **'A user with the same id, email, or phone already exists in this project'**
+  /// **'An account with these details already exists. Try signing in instead'**
   String get user_already_exists;
 
   /// No description provided for @user_blocked.

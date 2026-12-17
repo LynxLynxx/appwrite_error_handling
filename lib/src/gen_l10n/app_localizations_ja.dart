@@ -177,8 +177,7 @@ class AppwriteErrorLocalizationsJa extends AppwriteErrorLocalizations {
       'JWT トークンが無効です。X-Appwrite-JWT ヘッダーの値が正しいトークンであることを確認してください';
 
   @override
-  String get user_already_exists =>
-      '同じ ID、メールアドレス、または電話番号のユーザーがこのプロジェクトにすでに存在します';
+  String get user_already_exists => 'この情報で登録されたアカウントがすでに存在します。サインインをお試しください';
 
   @override
   String get user_blocked => '現在のユーザーはブロックされています';

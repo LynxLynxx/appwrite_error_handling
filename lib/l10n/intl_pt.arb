@@ -46,7 +46,7 @@
     "user_count_exceeded": "O projeto atual excedeu o limite máximo de usuários. Por favor verifique o limite de usuários no console Appwrite",
     "user_console_count_exceeded": "O cadastro no console é restrito. Você pode entrar em contato com um administrador para alterar as restrições de cadastro definindo _APP_CONSOLE_WHITELIST_ROOT como \"disabled\"",
     "user_jwt_invalid": "O token JWT é inválido. Por favor, verifique o valor do cabeçalho X-Appwrite-JWT para garantir que o token correto está sendo usado",
-    "user_already_exists": "Um usuário com o mesmo id, email ou telefone já existe neste projeto",
+    "user_already_exists": "Já existe uma conta com esses dados. Tente fazer login",
     "user_blocked": "O usuário atual foi bloqueado",
     "user_invalid_token": "Token inválido passado na solicitação",
     "user_password_reset_required": "O usuário atual precisa redefinir sua senha",

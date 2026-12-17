@@ -31,6 +31,14 @@ const _keep = {
   'collection_limit_exceeded',
 };
 
+/// ARB keys whose English text is worded here on purpose, because the upstream
+/// description is written for developers. `--check` does not report them as
+/// changed and a sync does not overwrite them. Their removal upstream is still
+/// reported.
+const _reworded = {
+  'user_already_exists',
+};
+
 Future<void> main(List<String> args) async {
   final check = args.contains('--check');
   final refs = args.where((a) => !a.startsWith('--')).toList();
@@ -58,6 +66,7 @@ Future<void> main(List<String> args) async {
 
   final arb = (jsonDecode(File(_template).readAsStringSync()) as Map)
       .cast<String, String>();
+  keepRewordedText(upstream, arb);
   final added = [
     for (final k in upstream.keys)
       if (!arb.containsKey(k)) k,
@@ -115,6 +124,16 @@ Future<void> main(List<String> args) async {
   );
   stdout.writeln('\nWrote $_template. Translate the missing keys, then run: '
       'dart run tool/generate_resolver.dart');
+}
+
+/// Replaces the [upstream] text of the [_reworded] keys with the one in [arb],
+/// so that neither the comparison nor the sync sees a difference. A key that is
+/// missing on either side is left alone, and so is reported as new or removed.
+void keepRewordedText(Map<String, String> upstream, Map<String, String> arb) {
+  for (final key in _reworded) {
+    final text = arb[key];
+    if (text != null && upstream.containsKey(key)) upstream[key] = text;
+  }
 }
 
 /// Maps each error type (lowercase) to its cleaned English description.

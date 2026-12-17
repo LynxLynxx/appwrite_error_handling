@@ -313,4 +313,6 @@ Both read Appwrite's `main` branch; add a tag or branch name as an argument to r
 
 Types that Appwrite removed stay in the ARB files, because older servers still send them. To acknowledge a removal, add the key to `_keep` in `tool/sync_errors.dart`.
 
+When Appwrite's English text is written for developers but end users see the message, it is worded here instead (currently only `user_already_exists`). Such keys are in `_reworded` in the same file: the check does not report them as changed and an update does not overwrite them.
+
 A weekly workflow (`.github/workflows/upstream-errors.yaml`) runs the check and opens or updates an issue when the list has changed.

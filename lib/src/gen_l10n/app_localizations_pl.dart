@@ -190,7 +190,7 @@ class AppwriteErrorLocalizationsPl extends AppwriteErrorLocalizations {
 
   @override
   String get user_already_exists =>
-      'Użytkownik z takim samym identyfikatorem, adresem e-mail lub numerem telefonu już istnieje w tym projekcie';
+      'Konto z tymi danymi już istnieje. Spróbuj się zalogować';
 
   @override
   String get user_blocked => 'To konto zostało zablokowane';

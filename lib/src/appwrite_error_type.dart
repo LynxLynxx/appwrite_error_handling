@@ -277,7 +277,7 @@ enum AppwriteErrorType {
 
   /// `user_already_exists`
   ///
-  /// A user with the same id, email, or phone already exists in this project
+  /// An account with these details already exists. Try signing in instead
   userAlreadyExists('user_already_exists'),
 
   /// `user_blocked`

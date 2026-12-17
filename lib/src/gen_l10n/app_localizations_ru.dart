@@ -190,7 +190,7 @@ class AppwriteErrorLocalizationsRu extends AppwriteErrorLocalizations {
 
   @override
   String get user_already_exists =>
-      'Пользователь с тем же ID, email или телефоном уже существует в этом проекте';
+      'Аккаунт с такими данными уже существует. Попробуйте войти';
 
   @override
   String get user_blocked => 'Текущий пользователь заблокирован';

@@ -103,6 +103,33 @@ class AppwriteFailure extends Equatable implements Exception {
         _ => false,
       };
 
+  /// Whether the server refused the request because it came from a guest:
+  /// the user is signed out, or the session expired, and has to sign in.
+  /// This is what `account.get()` gives without a session.
+  ///
+  /// True only for [AppwriteErrorType.generalUnauthorizedScope] when the
+  /// server message names the guest role. False for a signed-in user or an
+  /// API key that lacks a scope or a permission (including every
+  /// [AppwriteErrorType.userUnauthorized]), and for wrong credentials.
+  ///
+  /// - Also true when the server could not know about the user: a missing
+  ///   project ID, or a session that was not stored or sent. If it stays true
+  ///   after a successful sign-in, check those.
+  /// - False for [AppwriteErrorType.userJwtInvalid]: the client keeps sending
+  ///   the rejected JWT, so signing in fails as well until the app replaces
+  ///   or clears it with `client.setJWT('')`.
+  /// - A request that guests may make, such as reading a document, can fail
+  ///   with [AppwriteErrorType.userUnauthorized] or a "not found" type
+  ///   instead.
+  ///
+  /// Does not change [isUserFacing] or [userMessage].
+  // The server has no type of its own for this; the role is only in the text:
+  // "User (role: guests) missing scopes ([...])". For a signed-in user the
+  // text starts with their email, so match the role with its brackets.
+  bool get isUnauthenticated =>
+      type == AppwriteErrorType.generalUnauthorizedScope &&
+      (exception.message ?? '').contains('(role: guests)');
+
   /// Whether [translation] is something an end user can understand and act
   /// on (wrong password, rate limit, no connection, ...). The first of these
   /// that applies:

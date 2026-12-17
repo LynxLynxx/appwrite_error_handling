@@ -1,3 +1,7 @@
+## Unreleased
+* Added `AppwriteFailure.isUnauthenticated`: true when the user is signed out or the session expired (`general_unauthorized_scope` for a guest, which is what `account.get()` gives without a session), so an app can show its login screen. False for a signed-in user or an API key without the required scope or permission, and for an invalid JWT. `userMessage` is unchanged
+* Classes that `implements AppwriteFailure` (hand-written fakes) must add the new getter; subclasses (`extends`) and mocks are unaffected
+
 ## 0.1.1
 * The example shows `failure.userMessage` instead of `translation`, as the README recommends
 * Polish translation review: 82 of 363 messages corrected. Fixes mistranslations (`example.com` rendered as `przykład.com` in `router_domain_not_configured`, "favicon" translated as "avatar" in `avatar_remote_url_failed` and `avatar_icon_not_found`, `provider_contribution_conflict`, `user_missing_id`), rewords the user-facing messages (sign-in, sign-up, password rules, verification, MFA, rate limiting, file uploads) in natural Polish, and makes terminology consistent ("o podanym ID", "build", "endpoint", lower-case "konsola" and "twój")

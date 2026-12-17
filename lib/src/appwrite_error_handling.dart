@@ -35,7 +35,8 @@ class AppwriteErrorHandling {
   ///
   /// ```dart
   /// AppwriteErrorHandling.instance.onFailure = (failure) {
-  ///   if (failure.isUserFacing) return; // expected errors
+  ///   // Expected errors.
+  ///   if (failure.isUserFacing || failure.isUnauthenticated) return;
   ///   Sentry.captureException(
   ///     failure.cause ?? failure.exception,
   ///     stackTrace: failure.stackTrace,

@@ -775,6 +775,69 @@ void main() {
     });
   });
 
+  group('isUnauthenticated', () {
+    bool check(String? message, String? type) =>
+        resolveFailure(AppwriteException(message, 401, type)).isUnauthenticated;
+
+    test('is true for a guest', () {
+      const scope = 'general_unauthorized_scope';
+      // Current servers, then older ones (1.3 to 1.7).
+      expect(
+        check('User (role: guests) missing scopes (["account"])', scope),
+        isTrue,
+      );
+      expect(
+        check('User (role: guests) missing scope (account)', scope),
+        isTrue,
+      );
+    });
+
+    test('is false for a signed-in user, an API key and other errors', () {
+      const scope = 'general_unauthorized_scope';
+      expect(
+        check('a@b.com (role: users) missing scopes (["users.read"])', scope),
+        isFalse,
+      );
+      expect(
+        check('User (role: applications) missing scopes (["x"])', scope),
+        isFalse,
+      );
+      // The server puts the user's email in the message.
+      expect(
+        check(
+          'guests@hotel.com (role: users) missing scopes (["users.read"])',
+          scope,
+        ),
+        isFalse,
+      );
+      expect(check(null, scope), isFalse);
+      expect(
+        check('Failed to verify JWT. Expired token', 'user_jwt_invalid'),
+        isFalse,
+      );
+      expect(check('(role: guests)', 'user_unauthorized'), isFalse);
+      expect(check('x', 'user_invalid_credentials'), isFalse);
+      expect(check('(role: guests)', null), isFalse);
+      expect(resolveFailure(TimeoutException(null)).isUnauthenticated, isFalse);
+    });
+
+    test('does not depend on the language or on messageOverride', () {
+      handling
+        ..locale = const Locale('pl')
+        ..messageOverride = (type, locale) => 'Zaloguj się';
+      addTearDown(() => handling.messageOverride = null);
+      final failure = resolveFailure(
+        AppwriteException(
+          'User (role: guests) missing scopes (["account"])',
+          401,
+          'general_unauthorized_scope',
+        ),
+      );
+      expect(failure.isUnauthenticated, isTrue);
+      expect(failure.userMessage, 'Zaloguj się');
+    });
+  });
+
   group('onFailure', () {
     final reported = <AppwriteFailure>[];
     final logged = <(String, Object?, StackTrace?)>[];

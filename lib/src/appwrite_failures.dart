@@ -103,30 +103,32 @@ class AppwriteFailure extends Equatable implements Exception {
         _ => false,
       };
 
-  /// Whether the server treated the request as coming from nobody: the user
-  /// is signed out (or the session expired) and has to sign in. True for:
+  /// Whether the server refused the request because it came from a guest:
+  /// the user is signed out, or the session expired, and has to sign in.
+  /// This is what `account.get()` gives without a session.
   ///
-  /// - [AppwriteErrorType.generalUnauthorizedScope] when the server message
-  ///   names the guest role, which is what `account.get()` gives without a
-  ///   session;
-  /// - [AppwriteErrorType.userJwtInvalid]: the JWT is invalid or expired.
+  /// True only for [AppwriteErrorType.generalUnauthorizedScope] when the
+  /// server message names the guest role. False for a signed-in user or an
+  /// API key that lacks a scope or a permission (including every
+  /// [AppwriteErrorType.userUnauthorized]), and for wrong credentials.
   ///
-  /// False for a signed-in user or an API key that lacks a scope or a
-  /// permission (including every [AppwriteErrorType.userUnauthorized]), and
-  /// for wrong credentials. A guest is not always refused this way: a
-  /// request that guests may make, such as reading a document, can fail with
-  /// [AppwriteErrorType.userUnauthorized] or a "not found" type instead.
+  /// - Also true when the server could not know about the user: a missing
+  ///   project ID, or a session that was not stored or sent. If it stays true
+  ///   after a successful sign-in, check those.
+  /// - False for [AppwriteErrorType.userJwtInvalid]: the client keeps sending
+  ///   the rejected JWT, so signing in fails as well until the app replaces
+  ///   or clears it with `client.setJWT('')`.
+  /// - A request that guests may make, such as reading a document, can fail
+  ///   with [AppwriteErrorType.userUnauthorized] or a "not found" type
+  ///   instead.
   ///
-  /// Does not change [isUserFacing] or [userMessage]. The default log is
-  /// quiet for these failures.
+  /// Does not change [isUserFacing] or [userMessage].
   // The server has no type of its own for this; the role is only in the text:
-  // "User (role: guests) missing scopes ([...])", Appwrite 1.3 and later.
-  bool get isUnauthenticated => switch (type) {
-        AppwriteErrorType.generalUnauthorizedScope =>
-          (exception.message ?? '').contains('(role: guests)'),
-        AppwriteErrorType.userJwtInvalid => true,
-        _ => false,
-      };
+  // "User (role: guests) missing scopes ([...])". For a signed-in user the
+  // text starts with their email, so match the role with its brackets.
+  bool get isUnauthenticated =>
+      type == AppwriteErrorType.generalUnauthorizedScope &&
+      (exception.message ?? '').contains('(role: guests)');
 
   /// The request parameter whose value the server rejected, such as `email`
   /// or `password` in `account.create()`, so a form can mark that field.

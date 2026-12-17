@@ -10,7 +10,7 @@ Appwrite errors are written for developers: a code such as `user_invalid_credent
 | Appwrite throws | Your user sees (`failure.userMessage`, Polish app) |
 | --- | --- |
 | `user_invalid_credentials` | Nieprawidłowe poświadczenia. Sprawdź poprawność adresu e-mail i hasła |
-| `general_unauthorized_scope` (a bug or a setup problem) | Coś poszło nie tak. Spróbuj ponownie |
+| `project_unknown` (a bug or a setup problem) | Coś poszło nie tak. Spróbuj ponownie |
 | no connection (`SocketException`) | Brak połączenia z internetem. Sprawdź sieć i spróbuj ponownie |
 
 ```dart
@@ -168,7 +168,7 @@ AppwriteErrorHandling.instance.onFailure = (failure) {
 
 - It is called once for every failure created by `handleResult`, `handleOrThrow`, `handleResponse`, `handleVoidResponse` or `resolveFailure`. An `AppwriteFailure` that reaches a handler unchanged is not reported: one created by a handler was already reported, and one your own code built never is.
 - A callback that throws, or an `async` one whose future fails, is caught and logged; the handler's result is never affected.
-- **Without a callback**, failures go to the `dart:developer` log (name `appwrite_error_handling`, with the error and stack trace), except user-facing ones and [signed-out users](#signed-out-users): a wrong password, a rate limit or a device that is offline writes nothing.
+- **Without a callback**, failures go to the `dart:developer` log (name `appwrite_error_handling`, with the error and stack trace), except user-facing ones: a wrong password, a rate limit or a device that is offline writes nothing.
 - **With a callback**, you receive every failure, user-facing or not, and the default log is off. To keep expected errors out of your reports, filter them yourself:
 
 ```dart
@@ -194,7 +194,8 @@ switch (await handleResult(() => account.get())) {
 }
 ```
 
-- It is true when the server refused the request because it came from a guest (no session, or an expired one), and for an invalid or expired JWT (`user_jwt_invalid`).
+- It is true when the server refused the request because it came from a guest: no session, or an expired one. If it stays true after a successful sign-in, check `setProject` and how the session is stored: a session that never reaches the server looks the same.
+- It is false for an invalid or expired JWT (`user_jwt_invalid`). The client sends the rejected JWT with every request, the sign-in included, so replace it or clear it with `client.setJWT('')` first.
 - It is false for `user_unauthorized`: usually a signed-in user without permission. A guest can get that type, or a "not found" one, from requests guests are allowed to make, such as reading a document.
 - `userMessage` is still the generic message for these failures: check `isUnauthenticated` first.
 - `general_unauthorized_scope` is recognised by the role in the server's message (`role: guests`), which Appwrite has sent in this form since at least 1.3.

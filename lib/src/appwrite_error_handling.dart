@@ -51,9 +51,8 @@ class AppwriteErrorHandling {
   ///   callback returns, is logged and never changes the handler's result.
   /// - While this is null, a failure is written to the `dart:developer` log
   ///   (name `appwrite_error_handling`) unless it is user-facing
-  ///   ([AppwriteFailure.isUserFacing]) or the user is signed out
-  ///   ([AppwriteFailure.isUnauthenticated]), so expected errors such as a
-  ///   wrong password stay quiet. Setting a callback replaces that log.
+  ///   ([AppwriteFailure.isUserFacing]), so expected errors such as a wrong
+  ///   password stay quiet. Setting a callback replaces that log.
   void Function(AppwriteFailure failure)? onFailure;
 
   /// Your own wording for an error: return a message for `type` in

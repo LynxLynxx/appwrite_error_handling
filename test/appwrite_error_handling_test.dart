@@ -779,7 +779,7 @@ void main() {
     bool check(String? message, String? type) =>
         resolveFailure(AppwriteException(message, 401, type)).isUnauthenticated;
 
-    test('is true for a guest and for an invalid JWT', () {
+    test('is true for a guest', () {
       const scope = 'general_unauthorized_scope';
       // Current servers, then older ones (1.3 to 1.7).
       expect(
@@ -788,10 +788,6 @@ void main() {
       );
       expect(
         check('User (role: guests) missing scope (account)', scope),
-        isTrue,
-      );
-      expect(
-        check('Failed to verify JWT. Expired token', 'user_jwt_invalid'),
         isTrue,
       );
     });
@@ -806,7 +802,19 @@ void main() {
         check('User (role: applications) missing scopes (["x"])', scope),
         isFalse,
       );
+      // The server puts the user's email in the message.
+      expect(
+        check(
+          'guests@hotel.com (role: users) missing scopes (["users.read"])',
+          scope,
+        ),
+        isFalse,
+      );
       expect(check(null, scope), isFalse);
+      expect(
+        check('Failed to verify JWT. Expired token', 'user_jwt_invalid'),
+        isFalse,
+      );
       expect(check('(role: guests)', 'user_unauthorized'), isFalse);
       expect(check('x', 'user_invalid_credentials'), isFalse);
       expect(check('(role: guests)', null), isFalse);
@@ -952,22 +960,6 @@ void main() {
       await handleResult<int>(() => throw const HandshakeException());
       expect(reported.map((f) => f.isUserFacing), [true, false, true, true]);
       expect(reported.last.cause, isA<HandshakeException>());
-    });
-
-    test('a signed-out user is reported but not logged by default', () async {
-      Future<int> missingScope(String role) async => throw AppwriteException(
-            'User (role: $role) missing scopes (["account"])',
-            401,
-            'general_unauthorized_scope',
-          );
-      await handleResult(() => missingScope('guests'));
-      expect(reported.single.isUnauthenticated, isTrue);
-
-      handling.onFailure = null;
-      await handleResult(() => missingScope('guests'));
-      expect(logged, isEmpty);
-      await handleResult(() => missingScope('users'));
-      expect(logged, hasLength(1));
     });
 
     test('does not fire on success', () async {

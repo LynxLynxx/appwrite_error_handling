@@ -1,7 +1,8 @@
 ## Unreleased
 * Added `AppwriteFailure.isUnauthenticated`: true when the user is signed out or the session expired (`general_unauthorized_scope` for a guest, which is what `account.get()` gives without a session) and for an invalid or expired JWT (`user_jwt_invalid`), so an app can show its login screen. False for a signed-in user or an API key without the required scope or permission. `userMessage` is unchanged
 * The default log no longer writes these failures; `onFailure` still receives them
-* Classes that `implements AppwriteFailure` (hand-written fakes) must add the new getter; subclasses (`extends`) and mocks are unaffected
+* Added `AppwriteFailure.invalidParam`: the name of the parameter the server rejected (`email`, `password`, ...) when a `general_argument_invalid` message gives one, otherwise null, so a form can mark the field. `isUserFacing` and `userMessage` are unchanged
+* Classes that `implements AppwriteFailure` (hand-written fakes) must add the new getters `isUnauthenticated` and `invalidParam`; subclasses (`extends`) and mocks are unaffected
 
 ## 0.1.1
 * The example shows `failure.userMessage` instead of `translation`, as the README recommends

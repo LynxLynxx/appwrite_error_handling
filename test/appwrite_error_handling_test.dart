@@ -830,6 +830,72 @@ void main() {
     });
   });
 
+  group('invalidParam', () {
+    const invalid = 'general_argument_invalid';
+    String? check(String? message, String? type) =>
+        resolveFailure(AppwriteException(message, 400, type)).invalidParam;
+
+    test('is the parameter the server names', () {
+      expect(
+        check(
+          'Invalid `password` param: Password must be between 8 and 256 '
+          'characters long.',
+          invalid,
+        ),
+        'password',
+      );
+      expect(
+        check(
+          'Invalid `email` param: Value must be a valid email address',
+          invalid,
+        ),
+        'email',
+      );
+      expect(
+        check('Invalid `userId` param: a\nb `c` param: d', invalid),
+        'userId',
+      );
+    });
+
+    test('is null for any other message', () {
+      for (final message in [
+        null,
+        '',
+        'Invalid document structure: Missing required attribute "name"',
+        'Param "email" is not optional.',
+        'Error: Invalid `email` param: x',
+        'Error\nInvalid `email` param: x',
+        'invalid `email` param: x',
+        'Invalid `` param: x',
+        'Invalid `a b` param: x',
+        'Invalid `email` parameter: x',
+        'Invalid email param: x',
+      ]) {
+        expect(check(message, invalid), isNull, reason: '$message');
+      }
+    });
+
+    test('is null for any other type', () {
+      const message = 'Invalid `email` param: x';
+      expect(check(message, 'general_query_invalid'), isNull);
+      expect(check(message, 'some_future_type'), isNull);
+      expect(check(message, null), isNull);
+      expect(resolveFailure(TimeoutException(message)).invalidParam, isNull);
+    });
+
+    test('does not depend on the language or on messageOverride', () {
+      handling
+        ..locale = const Locale('pl')
+        ..messageOverride = (type, locale) => 'Popraw formularz';
+      addTearDown(() => handling.messageOverride = null);
+      final failure = resolveFailure(
+        AppwriteException('Invalid `email` param: x', 400, invalid),
+      );
+      expect(failure.invalidParam, 'email');
+      expect(failure.userMessage, 'Popraw formularz');
+    });
+  });
+
   group('onFailure', () {
     final reported = <AppwriteFailure>[];
     final logged = <(String, Object?, StackTrace?)>[];

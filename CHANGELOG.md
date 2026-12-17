@@ -1,6 +1,7 @@
 ## Unreleased
 * Added `AppwriteFailure.isUnauthenticated`: true when the user is signed out or the session expired (`general_unauthorized_scope` for a guest, which is what `account.get()` gives without a session), so an app can show its login screen. False for a signed-in user or an API key without the required scope or permission, and for an invalid JWT. `userMessage` is unchanged
 * Classes that `implements AppwriteFailure` (hand-written fakes) must add the new getter; subclasses (`extends`) and mocks are unaffected
+* Fixed: in Arabic, technical tokens that start or end with punctuation (`_appwrite.<domain>`, `_APP_DOMAIN`, `ID.unique()`, `+16175551212`) displayed scrambled in right-to-left text. 28 messages now wrap them in invisible direction marks (U+2066 ... U+2069), which are part of `translation` ([#23](https://github.com/LynxLynxx/appwrite_error_handling/issues/23))
 
 ## 0.1.1
 * The example shows `failure.userMessage` instead of `translation`, as the README recommends

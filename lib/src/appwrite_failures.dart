@@ -130,6 +130,25 @@ class AppwriteFailure extends Equatable implements Exception {
       type == AppwriteErrorType.generalUnauthorizedScope &&
       (exception.message ?? '').contains('(role: guests)');
 
+  /// The request parameter whose value the server rejected, such as `email`
+  /// or `password` in `account.create()`, so a form can mark that field.
+  ///
+  /// Null unless [type] is [AppwriteErrorType.generalArgumentInvalid] and
+  /// the server message names the parameter; that type is also used for
+  /// errors that name none, such as an invalid document structure.
+  ///
+  /// Does not change [isUserFacing] or [userMessage]: the wording for the
+  /// field is up to the app. The server's reason, in English and written for
+  /// developers, is in `exception.message`.
+  // The name is only in the text, which is not a documented API:
+  // "Invalid `password` param: <validator description>". Anything else must
+  // give null, never a wrong name.
+  String? get invalidParam => type == AppwriteErrorType.generalArgumentInvalid
+      ? RegExp(r'^Invalid `(\w+)` param: ')
+          .firstMatch(exception.message ?? '')
+          ?.group(1)
+      : null;
+
   /// Whether [translation] is something an end user can understand and act
   /// on (wrong password, rate limit, no connection, ...). The first of these
   /// that applies:

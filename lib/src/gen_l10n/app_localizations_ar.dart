@@ -90,7 +90,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get general_phone_disabled =>
-      'مزوّد الهاتف غير مهيأ. يرجى التحقق من متغير البيئة _APP_SMS_PROVIDER في خادم Appwrite الخاص بك';
+      'مزوّد الهاتف غير مهيأ. يرجى التحقق من متغير البيئة \u2066_APP_SMS_PROVIDER\u2069 في خادم Appwrite الخاص بك';
 
   @override
   String get general_pwned_passwords_unavailable =>
@@ -137,7 +137,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get general_protocol_unsupported =>
-      'لا يمكن تلبيت الطلب بالبروتوكول الحالي. يرجى التحقق من قيمة متغير بيئة _APP_OPTIONS_FORCE_HTTPS';
+      'لا يمكن تلبيت الطلب بالبروتوكول الحالي. يرجى التحقق من قيمة متغير بيئة \u2066_APP_OPTIONS_FORCE_HTTPS\u2069';
 
   @override
   String get general_codes_disabled =>
@@ -145,7 +145,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get general_usage_disabled =>
-      'إحصاءات الاستخدام معطّلة. يمكنك تفعيلها بتعيين متغير البيئة _APP_USAGE_STATS في خادم Appwrite';
+      'إحصاءات الاستخدام معطّلة. يمكنك تفعيلها بتعيين متغير البيئة \u2066_APP_USAGE_STATS\u2069 في خادم Appwrite';
 
   @override
   String get general_usage_not_ready =>
@@ -161,7 +161,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get general_invalid_phone =>
-      'يجب أن تكون القيمة رقم هاتف صالحًا. اكتب الرقم بصيغة تبدأ بـ \'+\' ثم رمز الدولة، مثل +16175551212';
+      'يجب أن تكون القيمة رقم هاتف صالحًا. اكتب الرقم بصيغة تبدأ بـ \'+\' ثم رمز الدولة، مثل \u2066+16175551212\u2069';
 
   @override
   String get general_region_access_denied =>
@@ -181,7 +181,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get user_console_count_exceeded =>
-      'التسجيل في وحدة التحكم مقيّد. يمكنك التواصل مع المسؤول لتغيير قيود التسجيل بتعيين _APP_CONSOLE_WHITELIST_ROOT إلى \"disabled\"';
+      'التسجيل في وحدة التحكم مقيّد. يمكنك التواصل مع المسؤول لتغيير قيود التسجيل بتعيين \u2066_APP_CONSOLE_WHITELIST_ROOT\u2069 إلى \"disabled\"';
 
   @override
   String get user_jwt_invalid =>
@@ -445,7 +445,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get membership_already_exists =>
-      'توجد عضوية بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'توجد عضوية بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get membership_already_confirmed => 'عضوية مؤكدة بالفعل';
@@ -500,7 +500,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get storage_invalid_file_size =>
-      'حجم الملف إما غير صالح أو يتجاوز الحد الأقصى المسموح به. يرجى التحقق من الملف أو قيمة متغير بيئة _APP_STORAGE_LIMIT';
+      'حجم الملف إما غير صالح أو يتجاوز الحد الأقصى المسموح به. يرجى التحقق من الملف أو قيمة متغير بيئة \u2066_APP_STORAGE_LIMIT\u2069';
 
   @override
   String get storage_invalid_file =>
@@ -508,7 +508,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get storage_bucket_already_exists =>
-      'توجد حاوية تخزين بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'توجد حاوية تخزين بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get storage_bucket_not_found =>
@@ -524,7 +524,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get storage_invalid_appwrite_id =>
-      'قيمة ترويسة x-appwrite-id غير صالحة. تأكد من أن قيمتها معرّف صالح وليست unique()';
+      'قيمة ترويسة x-appwrite-id غير صالحة. تأكد من أن قيمتها معرّف صالح وليست \u2066unique()\u2069';
 
   @override
   String get storage_file_not_public => 'الملف المطلوب غير قابل للقراءة علنًا';
@@ -567,11 +567,11 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get function_runtime_unsupported =>
-      'وقت التشغيل المطلوب غير نشط أو غير مدعوم. يرجى التحقق من قيمة متغير البيئة _APP_FUNCTIONS_RUNTIMES';
+      'وقت التشغيل المطلوب غير نشط أو غير مدعوم. يرجى التحقق من قيمة متغير البيئة \u2066_APP_FUNCTIONS_RUNTIMES\u2069';
 
   @override
   String get function_already_exists =>
-      'توجد دالة بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'توجد دالة بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get function_entrypoint_missing =>
@@ -601,7 +601,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get site_already_exists =>
-      'يوجد موقع بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'يوجد موقع بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get site_template_not_found =>
@@ -631,14 +631,14 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get build_timeout =>
-      'انتهت مهلة البناء. زِد مهلة البناء عبر متغير البيئة `_APP_COMPUTE_BUILD_TIMEOUT`، أو بسّط البناء ليكتمل ضمن الحد';
+      'انتهت مهلة البناء. زِد مهلة البناء عبر متغير البيئة \u2066`_APP_COMPUTE_BUILD_TIMEOUT`\u2069، أو بسّط البناء ليكتمل ضمن الحد';
 
   @override
   String get deployment_not_found => 'لم يتم العثور على النشر بمعرف المطلوب';
 
   @override
   String get deployment_invalid_file_size =>
-      'حجم ملف النشر غير صالح أو يتجاوز الحد الأقصى المسموح. يُرجى التحقق من الملف أو من قيمة متغير البيئة _APP_COMPUTE_SIZE_LIMIT';
+      'حجم ملف النشر غير صالح أو يتجاوز الحد الأقصى المسموح. يُرجى التحقق من الملف أو من قيمة متغير البيئة \u2066_APP_COMPUTE_SIZE_LIMIT\u2069';
 
   @override
   String get execution_not_found => 'لم يتم العثور على التنفيذ بالمعرف المطلوب';
@@ -656,7 +656,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get presence_already_exists =>
-      'يوجد حضور (Presence) بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'يوجد حضور (Presence) بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get database_not_found =>
@@ -664,7 +664,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get database_already_exists =>
-      'توجد قاعدة بيانات بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'توجد قاعدة بيانات بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get database_timeout =>
@@ -683,14 +683,14 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get collection_already_exists =>
-      'توجد مجموعة بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'توجد مجموعة بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get table_not_found => 'تعذّر العثور على الجدول بالمعرّف المطلوب';
 
   @override
   String get table_already_exists =>
-      'يوجد جدول بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'يوجد جدول بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get document_not_found => 'لم يتم العثور على مستند بالمعرف المطلوب';
@@ -709,7 +709,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get document_already_exists =>
-      'يوجد مستند بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'يوجد مستند بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get document_unique_constraint_violation =>
@@ -740,7 +740,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get row_already_exists =>
-      'يوجد صف بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'يوجد صف بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get row_unique_constraint_violation =>
@@ -879,7 +879,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get transaction_already_exists =>
-      'توجد معاملة بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'توجد معاملة بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get transaction_invalid =>
@@ -934,7 +934,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get project_already_exists =>
-      'يوجد مشروع بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'يوجد مشروع بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get project_provider_disabled =>
@@ -970,7 +970,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get router_domain_not_configured =>
-      'لم يتم تهيئة متغيرات البيئة _APP_DOMAIN و_APP_DOMAIN_TARGET و_APP_DOMAIN_FUNCTIONS. يرجى تهيئة متغيرات بيئة النطاق قبل الوصول إلى وحدة تحكم Appwrite عبر أي عنوان IP أو اسم مضيف غير localhost. يمكن أن تكون هذه القيمة عنوان IP مثل 203.0.113.0 أو اسم مضيف مثل example.com';
+      'لم يتم تهيئة متغيرات البيئة \u2066_APP_DOMAIN\u2069 و\u2066_APP_DOMAIN_TARGET\u2069 و\u2066_APP_DOMAIN_FUNCTIONS\u2069. يرجى تهيئة متغيرات بيئة النطاق قبل الوصول إلى وحدة تحكم Appwrite عبر أي عنوان IP أو اسم مضيف غير localhost. يمكن أن تكون هذه القيمة عنوان IP مثل 203.0.113.0 أو اسم مضيف مثل example.com';
 
   @override
   String get rule_resource_not_found =>
@@ -986,7 +986,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get rule_claim_required =>
-      'النطاق مستخدم بالفعل في مشروع آخر. أضف سجل TXT باسم _appwrite.<domain> وقيمته معرّف مشروعك للمطالبة بالنطاق';
+      'النطاق مستخدم بالفعل في مشروع آخر. أضف سجل TXT باسم \u2066_appwrite.<domain>\u2069 وقيمته معرّف مشروعك للمطالبة بالنطاق';
 
   @override
   String get rule_verification_failed =>
@@ -1002,7 +1002,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get project_region_unsupported =>
-      'المنطقة المطلوبة غير نشطة أو غير مدعومة. يُرجى التحقق من قيمة متغير البيئة _APP_REGIONS';
+      'المنطقة المطلوبة غير نشطة أو غير مدعومة. يُرجى التحقق من قيمة متغير البيئة \u2066_APP_REGIONS\u2069';
 
   @override
   String get webhook_not_found =>
@@ -1202,7 +1202,7 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get message_already_exists =>
-      'توجد رسالة بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'توجد رسالة بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get message_missing_target =>
@@ -1273,14 +1273,14 @@ class AppwriteErrorLocalizationsAr extends AppwriteErrorLocalizations {
 
   @override
   String get insight_already_exists =>
-      'توجد رؤية (Insight) بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'توجد رؤية (Insight) بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get report_not_found => 'تعذّر العثور على التقرير بالمعرّف المطلوب';
 
   @override
   String get report_already_exists =>
-      'يوجد تقرير بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم ID.unique() لإنشاء معرّف فريد';
+      'يوجد تقرير بالمعرّف المطلوب بالفعل. حاول مجددًا بمعرّف مختلف أو استخدم \u2066ID.unique()\u2069 لإنشاء معرّف فريد';
 
   @override
   String get video_not_found => 'تعذّر العثور على الفيديو بالمعرّف المطلوب';

@@ -26,6 +26,7 @@ if (result case AppwriteError(:final failure)) showError(failure.userMessage);
 - **Typed:** `switch` on `failure.type`, an `AppwriteErrorType` enum, instead of comparing strings.
 - **Your style:** `handleResult` (sealed `AppwriteResult`, convertible to any `Either` with `fold`) or `handleOrThrow` (exceptions).
 - **Signed-out check:** `failure.isUnauthenticated` tells you when to show the login screen.
+- **Form errors:** `failure.invalidParam` names the parameter the server rejected.
 - **Crash reporting:** one `onFailure` hook for Crashlytics, Sentry or your own logging.
 - Works with every `appwrite` SDK from 13 to 29.
 
@@ -72,6 +73,7 @@ Every style gives you an `AppwriteFailure` with:
 - `exception`: the original `AppwriteException`,
 - `type`: what went wrong as an `AppwriteErrorType`, to [`switch` on](#reacting-to-a-specific-error),
 - `isUnauthenticated`: whether the user has to [sign in](#signed-out-users),
+- `invalidParam`: which [parameter was invalid](#marking-the-invalid-form-field), if the server named one,
 - `exceptionType` / `exceptionCode`: shortcuts to its raw type string and HTTP code,
 - `cause` / `stackTrace`: the object that was actually thrown (also for non-Appwrite errors) and where, for crash reporting. Both are ignored by `==`. An `AppwriteFailure` thrown by the request itself is passed on unchanged, so these stay as it was constructed.
 
@@ -197,6 +199,25 @@ switch (await handleResult(() => account.get())) {
 - It is false for `user_unauthorized`: usually a signed-in user without permission. A guest can get that type, or a "not found" one, from requests guests are allowed to make, such as reading a document.
 - `userMessage` is still the generic message for these failures: check `isUnauthenticated` first.
 - `general_unauthorized_scope` is recognised by the role in the server's message (`role: guests`), which Appwrite has sent in this form since at least 1.3.
+
+### Marking the invalid form field
+
+A value the server rejects, such as a malformed email or a too short password in `account.create()`, fails with `general_argument_invalid`, whose `userMessage` is generic. `failure.invalidParam` is the name of the rejected parameter, so a form can mark the field:
+
+```dart
+switch (failure.invalidParam) {
+  case 'email':
+    setState(() => emailError = 'Enter a valid email address');
+  case 'password':
+    setState(() => passwordError = 'This password cannot be used');
+  default:
+    showError(failure.userMessage);
+}
+```
+
+- The name is the one the server uses (`userId`, `email`, ...). The wording for the field is yours; the server's reason, in English and written for developers, is in `failure.exception.message`.
+- It is null for every other error, and for a `general_argument_invalid` that names no parameter: always keep a `default` case.
+- The name is read from the server's message, which is not a documented API. If Appwrite changes that text, `invalidParam` becomes null.
 
 ### Reacting to a specific error
 

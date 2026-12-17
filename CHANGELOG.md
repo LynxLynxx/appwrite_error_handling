@@ -3,6 +3,8 @@
 * Added `AppwriteFailure.invalidParam`: the name of the parameter the server rejected (`email`, `password`, ...) when a `general_argument_invalid` message gives one, otherwise null, so a form can mark the field. `isUserFacing` and `userMessage` are unchanged
 * Classes that `implements AppwriteFailure` (hand-written fakes) must add the new getters `isUnauthenticated` and `invalidParam`; subclasses (`extends`) and mocks are unaffected
 * Fixed: in Arabic, technical tokens that start or end with punctuation (`_appwrite.<domain>`, `_APP_DOMAIN`, `ID.unique()`, `+16175551212`) displayed scrambled in right-to-left text. 28 messages now wrap them in invisible direction marks (U+2066 ... U+2069), which are part of `translation` ([#23](https://github.com/LynxLynxx/appwrite_error_handling/issues/23))
+* `user_already_exists`, which `account.create` throws for an email that is already registered, has a message for end users in all 16 languages: "An account with these details already exists. Try signing in instead". Its type is now in `userFacingTypes`, so `userMessage` shows this text instead of the generic one and the default log no longer writes it. `translation` changes too
+* `tool/sync_errors.dart` keeps the English text of messages that are worded here on purpose
 
 ## 0.1.1
 * The example shows `failure.userMessage` instead of `translation`, as the README recommends

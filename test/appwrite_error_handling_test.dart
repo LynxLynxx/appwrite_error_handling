@@ -757,6 +757,24 @@ void main() {
       expect(server('project_unknown').translation, en['project_unknown']);
     });
 
+    test('user_already_exists has a user-facing message in every language', () {
+      expect(
+        server('user_already_exists').userMessage,
+        'An account with these details already exists. '
+        'Try signing in instead',
+      );
+      for (final locale in AppwriteErrorHandling.supportedLocales) {
+        handling.locale = locale;
+        final messages = arb(locale.languageCode);
+        final message = server('user_already_exists').userMessage;
+        expect(message, messages['user_already_exists'], reason: '$locale');
+        expect(message, isNot(endsWith('.')), reason: '$locale');
+        if (locale.languageCode != 'en') {
+          expect(message, isNot(en['user_already_exists']), reason: '$locale');
+        }
+      }
+    });
+
     test('userMessage follows a locale change', () {
       final failure = server('project_unknown');
       for (final locale in AppwriteErrorHandling.supportedLocales) {

@@ -190,7 +190,7 @@ class AppwriteErrorLocalizationsTr extends AppwriteErrorLocalizations {
 
   @override
   String get user_already_exists =>
-      'Aynı kimliğe, e-postaya veya telefona sahip bir kullanıcı bu projede zaten var';
+      'Bu bilgilere sahip bir hesap zaten var. Bunun yerine oturum açmayı deneyin';
 
   @override
   String get user_blocked => 'Geçerli kullanıcı engellendi';

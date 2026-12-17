@@ -161,7 +161,7 @@ class AppwriteErrorLocalizationsZh extends AppwriteErrorLocalizations {
   String get user_jwt_invalid => 'JWT 令牌无效。请检查 X-Appwrite-JWT 标头值以确保使用正确的令牌';
 
   @override
-  String get user_already_exists => '此项目中已存在具有相同 ID、电子邮件或电话的用户';
+  String get user_already_exists => '已存在使用这些信息的账户。请尝试登录';
 
   @override
   String get user_blocked => '当前用户已被封禁';

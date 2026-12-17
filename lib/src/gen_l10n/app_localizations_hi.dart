@@ -188,7 +188,7 @@ class AppwriteErrorLocalizationsHi extends AppwriteErrorLocalizations {
 
   @override
   String get user_already_exists =>
-      'इस प्रोजेक्ट में समान ID, ईमेल या फ़ोन वाला उपयोगकर्ता पहले से मौजूद है';
+      'इस जानकारी वाला अकाउंट पहले से मौजूद है। इसके बजाय साइन इन करने का प्रयास करें';
 
   @override
   String get user_blocked => 'वर्तमान उपयोगकर्ता को ब्लॉक कर दिया गया है';

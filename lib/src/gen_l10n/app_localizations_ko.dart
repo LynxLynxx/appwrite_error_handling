@@ -176,8 +176,7 @@ class AppwriteErrorLocalizationsKo extends AppwriteErrorLocalizations {
       'JWT 토큰이 올바르지 않습니다. X-Appwrite-JWT 헤더 값이 올바른 토큰인지 확인하세요';
 
   @override
-  String get user_already_exists =>
-      '동일한 ID, 이메일 또는 전화번호를 가진 사용자가 이 프로젝트에 이미 있습니다';
+  String get user_already_exists => '이 정보로 등록된 계정이 이미 있습니다. 로그인해 보세요';
 
   @override
   String get user_blocked => '현재 사용자가 차단되었습니다';

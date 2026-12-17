@@ -34,6 +34,7 @@ const Set<AppwriteErrorType> userFacingTypes = {
 
   // Sign-up and profile forms: the user typed a value that is taken or not
   // accepted, and can type another one.
+  AppwriteErrorType.userAlreadyExists,
   AppwriteErrorType.userEmailAlreadyExists,
   AppwriteErrorType.userPhoneAlreadyExists,
   AppwriteErrorType.userEmailDisposable,
@@ -50,8 +51,8 @@ const Set<AppwriteErrorType> userFacingTypes = {
   AppwriteErrorType.passwordPwned,
 
   // Email / phone verification: the user has to verify, or already did.
-  // userInvalidToken, userAlreadyExists and userRecoveryCodesAlreadyExists
-  // are left out: their messages read like developer output.
+  // userInvalidToken and userRecoveryCodesAlreadyExists are left out: their
+  // messages read like developer output.
   AppwriteErrorType.userEmailNotVerified,
   AppwriteErrorType.userEmailAlreadyVerified,
   AppwriteErrorType.userPhoneNotVerified,

@@ -46,7 +46,7 @@
     "user_count_exceeded": "現在のプロジェクトのユーザー数が上限を超えています。Appwrite コンソールでユーザー数の上限を確認してください",
     "user_console_count_exceeded": "コンソールへのサインアップは制限されています。管理者に連絡して、_APP_CONSOLE_WHITELIST_ROOT を \"disabled\" に設定し、コンソールのサインアップ制限を変更してもらってください",
     "user_jwt_invalid": "JWT トークンが無効です。X-Appwrite-JWT ヘッダーの値が正しいトークンであることを確認してください",
-    "user_already_exists": "同じ ID、メールアドレス、または電話番号のユーザーがこのプロジェクトにすでに存在します",
+    "user_already_exists": "この情報で登録されたアカウントがすでに存在します。サインインをお試しください",
     "user_blocked": "現在のユーザーはブロックされています",
     "user_invalid_token": "リクエストに無効なトークンが渡されました",
     "user_password_reset_required": "現在のユーザーはパスワードの再設定が必要です",

@@ -1,6 +1,6 @@
 name: appwrite_error_handling
 description: "Localized, user-safe messages for Appwrite errors in Flutter: 357 error types, 16 languages, typed enum, Result/Either/try-catch and a crash-reporting hook."
-version: 0.1.1
+version: 0.2.0
 repository: https://github.com/LynxLynxx/appwrite_error_handling/
 issue_tracker: https://github.com/LynxLynxx/appwrite_error_handling/issues
 homepage: "https://rsapps.org/"
